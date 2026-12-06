@@ -41,12 +41,8 @@ var sourceLabel = map[string]string{"remux": "Remux", "bluray": "BluRay", "webdl
 
 func Format(s Stream, best bool) map[string]any {
 	visual, detail := []string{}, []string{}
-	if best {
-		visual = append(visual, "Best")
-	}
-	if s.DebridProvider == "torbox" {
-		visual = append(visual, "TB")
-	}
+	// The debrid provider is not shown: every stream in a provider mode comes
+	// from that provider, so a tag would repeat on every row.
 	for _, l := range Labels(s) {
 		if strings.HasPrefix(l, "Eng subs") {
 			detail = append(detail, l)
@@ -63,10 +59,13 @@ func Format(s Stream, best bool) map[string]any {
 	if s.Seeders != nil {
 		detail = append(detail, fmt.Sprintf("%d seeds", *s.Seeders))
 	}
-	name := strings.Join(visual, " · ")
-	if name == "" {
-		name = "Stream"
+	if len(visual) == 0 {
+		visual = append(visual, "Unknown quality")
 	}
+	if best {
+		visual = append([]string{"Best"}, visual...)
+	}
+	name := strings.Join(visual, " · ")
 	desc := []string{}
 	if len(detail) > 0 {
 		desc = append(desc, strings.Join(detail, " · "))

@@ -157,3 +157,30 @@ func TestSchema(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestFormatTitles(t *testing.T) {
+	r := 1080
+	size := int64(1_400_000_000)
+	seeds := int64(866)
+	name := "Show S01E01.mp4"
+	for _, v := range []struct {
+		s    Stream
+		best bool
+		want string
+	}{
+		{Stream{Resolution: &r, DynamicRange: []string{"dv", "hdr10"}, DebridProvider: "torbox"}, true, "Best · 1080p · DV · HDR10"},
+		{Stream{Resolution: &r, DebridProvider: "torbox"}, false, "1080p"},
+		{Stream{DebridProvider: "torbox", SizeBytes: &size, Seeders: &seeds, Filename: &name}, false, "Unknown quality"},
+		{Stream{DebridProvider: "torbox"}, true, "Best · Unknown quality"},
+	} {
+		got := Format(v.s, v.best)
+		if got["name"] != v.want {
+			t.Errorf("name %q, want %q", got["name"], v.want)
+		}
+		for _, f := range []string{"name", "description"} {
+			if strings.Contains(got[f].(string), "TB") {
+				t.Errorf("%s shows provider tag: %q", f, got[f])
+			}
+		}
+	}
+}

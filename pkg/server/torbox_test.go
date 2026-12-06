@@ -139,7 +139,7 @@ func TestTorBoxStreamAndPlayback(t *testing.T) {
 		t.Fatal(e)
 	}
 	// Uncached C and ambiguous E are dropped; ranking is ours, IMAX first.
-	if len(body.Streams) != 3 || body.Streams[0]["name"] != "Best · TB · 4K · IMAX · DV · HDR10" || body.Streams[1]["name"] != "TB · 1080p" || body.Streams[2]["name"] != "TB · 4K · DV · HDR10" {
+	if len(body.Streams) != 3 || body.Streams[0]["name"] != "Best · 4K · IMAX · DV · HDR10" || body.Streams[1]["name"] != "1080p" || body.Streams[2]["name"] != "4K · DV · HDR10" {
 		t.Fatal(body)
 	}
 	hints := body.Streams[0]["behaviorHints"].(map[string]any)
