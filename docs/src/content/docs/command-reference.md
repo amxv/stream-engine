@@ -18,7 +18,7 @@ Use `--config FILE` to override local defaults and `--json` for explicit JSON mo
 
 ## HTTP
 
-GET `/healthz`, GET `/v1/schema`, POST `/v1/parse`, POST `/v1/rank`, POST `/v1/explain`. Private mode uses Authorization Bearer authentication for /v1. Stremio GET routes use a separate feed token. See [deployment](/docs/deployment).
+GET `/healthz`, GET `/v1/schema`, POST `/v1/parse`, POST `/v1/rank`, POST `/v1/explain`. Private mode uses Authorization Bearer authentication for /v1. Stremio GET routes use a separate feed token. See [deployment](/docs/deployment). With TorBox enabled, POST /v1/torbox/cache provides authenticated read-only cache diagnostics; see [TorBox](/docs/torbox).
 
 ### Input example
 

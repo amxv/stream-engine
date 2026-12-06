@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/amxv/stream-engine/pkg/engine"
+	"github.com/amxv/stream-engine/pkg/torbox"
 	"github.com/amxv/stream-engine/schemas"
 	"io"
 	"net/http"
@@ -28,12 +29,14 @@ var seedPrefix = regexp.MustCompile("(?i)(?:^|[[:space:]|·])(?:👤|🌱|seeder
 var seedSuffix = regexp.MustCompile("(?i)\\b([0-9]+)[[:space:]]+seeds?\\b")
 
 type Handler struct {
-	Config    engine.Config
-	Upstreams []string
-	FeedToken string
-	APIToken  string
-	Private   bool
-	Client    *http.Client
+	TorBox     *torbox.Client
+	PublicBase string
+	Config     engine.Config
+	Upstreams  []string
+	FeedToken  string
+	APIToken   string
+	Private    bool
+	Client     *http.Client
 }
 
 func FromEnv(private bool) (*Handler, error) {
@@ -59,6 +62,17 @@ func FromEnv(private bool) (*Handler, error) {
 			return nil, errors.New("invalid upstream URL")
 		}
 		h.Upstreams = append(h.Upstreams, strings.TrimSuffix(strings.TrimRight(u.String(), "/"), "/manifest.json"))
+	}
+	if key := os.Getenv("TORBOX_API_KEY"); key != "" {
+		if len(h.APIToken) < 32 || h.APIToken == key || h.FeedToken == key {
+			return nil, errors.New("TorBox mode requires a distinct private API token")
+		}
+		base, e := url.Parse(os.Getenv("STREAM_PUBLIC_BASE_URL"))
+		if e != nil || base.Host == "" || base.User != nil || base.RawQuery != "" || base.Fragment != "" || (base.Path != "" && base.Path != "/") || (base.Scheme != "https" && (private || base.Scheme != "http" || (base.Hostname() != "localhost" && base.Hostname() != "127.0.0.1" && base.Hostname() != "::1"))) {
+			return nil, errors.New("TorBox mode requires a valid public HTTPS base URL (loopback HTTP allowed locally)")
+		}
+		h.TorBox = &torbox.Client{Key: key}
+		h.PublicBase = strings.TrimRight(base.String(), "/")
 	}
 	if len(h.Upstreams) > 8 {
 		return nil, errors.New("at most eight upstreams")
@@ -100,6 +114,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		id = q.Get("id")
 		token = q.Get("token")
 		switch resource {
+		case "torbox-play":
+			path = "/torbox/play/" + q.Get("ticket")
+		case "torbox-cache":
+			path = "/v1/torbox/cache"
 		case "health":
 			path = "/healthz"
 		case "schema":
@@ -122,6 +140,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			id = strings.TrimSuffix(parts[2], ".json")
 		}
 	}
+	if strings.HasPrefix(path, "/torbox/play/") {
+		h.playTorBox(w, r, strings.TrimPrefix(path, "/torbox/play/"))
+		return
+	}
 	if path == "/healthz" && r.Method == "GET" {
 		reply(w, 200, map[string]any{"ok": true})
 		return
@@ -139,7 +161,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			reply(w, 200, manifest)
 			return
 		}
-		if (typ != "movie" && typ != "series") || !titleID.MatchString(id) || (typ == "movie" && strings.Contains(id, ":")) {
+		if (typ != "movie" && typ != "series") || !titleID.MatchString(id) || (typ == "movie" && strings.Contains(id, ":")) || (typ == "series" && !strings.Contains(id, ":")) {
 			fail(w, 400, "INVALID_ID")
 			return
 		}
@@ -148,6 +170,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if (h.Private || h.APIToken != "") && (!strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") || !matchSecret(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "), h.APIToken)) {
 		fail(w, 401, "UNAUTHORIZED")
+		return
+	}
+	if path == "/v1/torbox/cache" && r.Method == "POST" {
+		h.cacheTorBox(w, r)
 		return
 	}
 	if path == "/v1/schema" && r.Method == "GET" {
@@ -241,6 +267,14 @@ func (h *Handler) stream(w http.ResponseWriter, r *http.Request, typ, id string)
 	if !success {
 		fail(w, 502, "UPSTREAMS_UNAVAILABLE")
 		return
+	}
+	if h.TorBox != nil && len(cs) > 0 {
+		var err error
+		cs, err = h.torboxCandidates(r.Context(), cs, typ)
+		if err != nil {
+			torboxFail(w, err)
+			return
+		}
 	}
 	result := engine.Rank(cs, h.Config)
 	reply(w, 200, map[string]any{"streams": engine.Streams(result)})

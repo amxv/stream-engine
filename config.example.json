@@ -1,30 +1,27 @@
 {
-  "valid": true,
-  "config": {
-    "version": 1,
-    "filter": {
-      "excludeSources": [
-        "cam",
-        "screener"
-      ],
-      "minResolution": null,
-      "minSeeders": 1,
-      "maxSizeBytes": null,
-      "requireEnglishSubtitles": false,
-      "allowUnknownSeeders": true,
-      "allowPending": false
-    },
-    "ranking": {
-      "mode": "best-then-seeders",
-      "preferImax": true,
-      "preferEnglishSubtitles": true,
-      "maxResults": 20
-    },
-    "device": {
-      "supportsDV": true,
-      "supportsHDR10": true,
-      "supportsHDR10Plus": false,
-      "maxResolution": 2160
-    }
+  "version": 1,
+  "filter": {
+    "excludeSources": [
+      "cam",
+      "screener"
+    ],
+    "minResolution": null,
+    "minSeeders": 1,
+    "maxSizeBytes": null,
+    "requireEnglishSubtitles": false,
+    "allowUnknownSeeders": true,
+    "allowPending": false
+  },
+  "ranking": {
+    "mode": "best-then-seeders",
+    "preferImax": true,
+    "preferEnglishSubtitles": true,
+    "maxResults": 20
+  },
+  "device": {
+    "supportsDV": true,
+    "supportsHDR10": true,
+    "supportsHDR10Plus": false,
+    "maxResolution": 2160
   }
 }

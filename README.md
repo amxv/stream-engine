@@ -44,3 +44,11 @@ make docs-check
 ## Limitations
 
 The native parser uses conservative release-suffix patterns rather than the original TypeScript parser library. Filename metadata is inferred; actual embedded subtitle tracks and IMAX aspect ratio require trusted provider metadata. Generic URL streams do not imply confirmed cached playback. Device defaults are not measured TV capabilities. The first result is first within this addon's response, not necessarily above other installed addons.
+
+## TorBox mode
+
+Set `TORBOX_API_KEY` and `STREAM_PUBLIC_BASE_URL` to enable the native read-only TorBox adapter. Configure a distinct private API token as well as the private feed token. This mode matches the authorized upstream candidates to completed files already present in your TorBox library. No account writes, uncached downloads, or P2P fallback. A cache hit on TorBox's shared cache does not by itself prove that a file is available in your account.
+
+The first stream still uses the same quality/IMAX ordering; completed TorBox files bypass seeder minimums, including zero seeders. The remaining streams stay seed-sorted. The addon returns short-lived signed playback URLs that resolve to fresh TorBox CDN links only when selected. No video bytes pass through Vercel.
+
+See [TorBox guide](docs/src/content/docs/torbox.md) for configuration, cache diagnostics and limitations.

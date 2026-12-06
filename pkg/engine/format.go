@@ -44,6 +44,9 @@ func Format(s Stream, best bool) map[string]any {
 	if best {
 		visual = append(visual, "Best")
 	}
+	if s.DebridProvider == "torbox" {
+		visual = append(visual, "TB")
+	}
 	for _, l := range Labels(s) {
 		if strings.HasPrefix(l, "Eng subs") {
 			detail = append(detail, l)

@@ -7,6 +7,7 @@ import (
 )
 
 type Candidate struct {
+	DebridProvider         string         `json:"debridProvider,omitempty"`
 	ID                     string         `json:"id"`
 	Filename               string         `json:"filename,omitempty"`
 	Title                  string         `json:"title,omitempty"`
@@ -28,6 +29,7 @@ type Candidate struct {
 	resolutionSet          bool
 }
 type Stream struct {
+	DebridProvider   string            `json:"debridProvider,omitempty"`
 	ID               string            `json:"id"`
 	Filename         *string           `json:"filename"`
 	Resolution       *int              `json:"resolution"`

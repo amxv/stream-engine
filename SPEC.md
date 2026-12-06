@@ -32,3 +32,11 @@ Run make check and make build. Tests verify promotion, ordering, ties, format de
 
 ## Deployment shape
 Single Vercel Go Function in api/stream.go imports public pkg/server, dispatching rewritten query routes like Stremio Catalog MCP. Environment-only config; no writable filesystem or persistent state required. Git automatic deployment disabled. See docs deployment guide.
+
+
+## TorBox provider mode
+An optional TORBOX_API_KEY activates a read-only account-library adapter. Require a distinct API token of at least 32 characters and STREAM_PUBLIC_BASE_URL (HTTPS in production). The adapter accepts only valid 40-hex torrent hashes already matched to the requested title by configured upstreams. It reads the account's existing torrent list in pages of 1000, bounded to five pages, and matches only entries with both download_finished and download_present. Match full filename path first, then unique exact basename; single-video fallback for movies only when a filename is absent. Use actual TorBox file IDs, never upstream file indexes. A matching file becomes ready, bypasses seed minimums, carries actual size, and gets a TB label. Quality and fallback ordering are unchanged. No uncached or P2P fallback, and no account mutations.
+
+Playback uses a 12-hour HMAC ticket signed with server credentials, bound to hash, torrent ID and file ID. On GET/HEAD, verify ticket, recheck exact account torrent and file, then request a fresh HTTPS CDN link and redirect with 307. Never expose the TorBox API key, raw upstream credentials or P2P playback descriptor. No CDN link generation during browsing and no video proxy.
+
+Authenticated POST /v1/torbox/cache accepts up to 500 explicitly supplied valid hashes; deduplicate and batch up to 100 per read. A successful lookup returns shared cache metadata, not proof of account readiness. Errors fail closed, with 503 and Retry-After for rate limits. No persistent cache or jobs; rely on TorBox's documented cache. No live credentials or deployment used during development.

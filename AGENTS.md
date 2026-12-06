@@ -5,6 +5,7 @@ Stream Engine is a native Go CLI and stateless stream-ranking addon. Read SPEC.m
 - Keep pkg/engine pure and deterministic. Never fetch media or infer subtitles from audio language. Preserve raw playback fields; explanations must not contain playback descriptors or identities.
 - pkg/server serves the same HTTP routes for local CLI and Vercel. api/stream.go imports public packages, like Stremio Catalog MCP. Protect private feed and API routes; never log token-bearing URLs.
 - No deployments, provisioning, remote pushes, release tags or live upstream configuration without explicit user approval. No database.
+- TorBox mode is read-only. Require both download_finished and download_present, never infer file ID from an upstream index, and never issue links for ambiguous matches. TorBox keys stay server-side; use signed expiring playback tickets and direct CDN redirects. Shared cache hits are advisory, not account playback proof.
 - Update JSON schemas, example configuration, tests, SPEC.md and ZueDocs when changing contracts.
 - Direct-distribution template is initialized; release/install support remains dormant until release. Bootstrap cleanup is deferred until the docs project is provisioned.
 

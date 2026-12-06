@@ -62,6 +62,7 @@ func Normalize(c Candidate) Stream {
 	}
 	tail := suffix(raw, c.Title)
 	s := Stream{ID: c.ID, Source: "unknown", DynamicRange: []string{}, IMAX: "unknown", EnglishSubtitles: "unknown", SubtitleEvidence: "unknown", Availability: "unknown", Matched: c.Matched == nil || *c.Matched, Playback: map[string]any{}, Evidence: map[string]string{}}
+	s.DebridProvider = c.DebridProvider
 	maps.Copy(s.Playback, c.Playback)
 	if c.Filename != "" {
 		s.Filename = ptr(c.Filename)

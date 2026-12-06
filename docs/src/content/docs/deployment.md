@@ -16,8 +16,12 @@ Set environment variables privately:
 | STREAM_API_TOKEN | Separate random secret of at least 32 characters for JSON API |
 | STREAM_UPSTREAMS | Comma-separated authorized HTTPS provider base URLs |
 | STREAM_CONFIG_JSON | Optional JSON config override |
+| TORBOX_API_KEY | Optional private TorBox key |
+| STREAM_PUBLIC_BASE_URL | Actual HTTPS addon origin, required in TorBox mode |
 
 Use URL-safe feed tokens. Never log or share full feed URLs; they contain a credential. The install URL will be `https://your-project.example/stremio/<feed-token>/manifest.json`. The JSON API uses a Bearer token instead. Use private deployment settings appropriate for Stremio access; Vercel's interactive deployment protection can prevent Stremio requests.
+
+See [TorBox mode](/docs/torbox) for library matching and playback redirects. No API key is exposed to the Stremio client.
 
 ## Before deployment
 
