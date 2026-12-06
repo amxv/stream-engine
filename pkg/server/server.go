@@ -237,6 +237,8 @@ func (h *Handler) stream(w http.ResponseWriter, r *http.Request, typ, id string)
 			if err != nil {
 				return
 			}
+			req.Header.Set("User-Agent", "StreamEngine/0.1")
+			req.Header.Set("Accept", "application/json")
 			res, err := client.Do(req)
 			if err != nil {
 				return
