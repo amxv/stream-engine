@@ -131,7 +131,7 @@ func RunWithInput(args []string, stdin io.Reader, stdout, stderr io.Writer) erro
 			h.Config = c
 		}
 		fmt.Fprintln(stderr, "Stream Engine listening on", listen)
-		return (&http.Server{Addr: listen, Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe()
+		return (&http.Server{Addr: listen, Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 30 * time.Second}).ListenAndServe()
 	}
 	if len(pos) != 0 || (cmd != "parse" && cmd != "rank" && cmd != "explain") {
 		return invalid(fmt.Errorf("unknown command; see --help"))

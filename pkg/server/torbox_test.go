@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/amxv/stream-engine/pkg/engine"
 	"github.com/amxv/stream-engine/pkg/torbox"
 	"net/http"
@@ -13,67 +14,119 @@ import (
 	"time"
 )
 
+// torboxFixture is a mock TorBox API. Shared cache: A, B, D and an ambiguous
+// E. C is uncached. The account library holds B and a stale (deleted) entry
+// for D; A and D are added on playback.
+type torboxFixture struct {
+	t                                   *testing.T
+	secret                              string
+	files                               map[string][]any
+	cached, library                     map[string]int
+	checks, lists, lookups, adds, links atomic.Int32
+	notPresent, notCached               atomic.Bool
+	accountFiles                        atomic.Value
+}
+
+func (f *torboxFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	t := f.t
+	var data any
+	switch r.URL.Path {
+	case "/checkcached":
+		f.checks.Add(1)
+		if r.Method != "GET" || r.Header.Get("Authorization") != "Bearer "+f.secret || r.URL.Query().Get("list_files") != "true" {
+			t.Error("unexpected cache request")
+		}
+		rows := map[string]any{}
+		for _, hash := range strings.Split(r.URL.Query().Get("hash"), ",") {
+			if _, ok := f.cached[hash]; ok {
+				rows[hash] = map[string]any{"hash": hash, "name": "Cached " + hash[:4], "files": f.files[hash]}
+			}
+		}
+		data = rows
+	case "/mylist":
+		if r.Method != "GET" || r.Header.Get("Authorization") != "Bearer "+f.secret {
+			t.Error("unexpected list request")
+		}
+		id := r.URL.Query().Get("id")
+		if id == "" {
+			f.lists.Add(1)
+			rows := []any{}
+			for hash, id := range f.library {
+				rows = append(rows, map[string]any{"id": id, "hash": hash, "download_finished": true, "download_present": true, "files": f.files[hash]})
+			}
+			data = rows
+			break
+		}
+		f.lookups.Add(1)
+		if r.URL.Query().Get("bypass_cache") != "true" {
+			t.Error("stale playback lookup")
+		}
+		for hash, n := range f.cached {
+			if id == fmt.Sprint(n) {
+				files := f.files[hash]
+				if override, ok := f.accountFiles.Load().([]any); ok && override != nil {
+					files = override
+				}
+				data = map[string]any{"id": n, "hash": hash, "download_finished": true, "download_present": !f.notPresent.Load(), "files": files}
+			}
+		}
+	case "/createtorrent":
+		f.adds.Add(1)
+		if r.Method != "POST" || r.Header.Get("Authorization") != "Bearer "+f.secret || r.FormValue("add_only_if_cached") != "true" || r.FormValue("allow_zip") != "false" {
+			t.Error("unsafe torrent creation")
+		}
+		hash := strings.TrimPrefix(r.FormValue("magnet"), "magnet:?xt=urn:btih:")
+		id, ok := f.cached[hash]
+		if !ok || f.notCached.Load() {
+			w.WriteHeader(404)
+			_ = json.NewEncoder(w).Encode(map[string]any{"success": false, "error": "DOWNLOAD_NOT_CACHED", "detail": "token " + f.secret, "data": nil})
+			return
+		}
+		data = map[string]any{"torrent_id": id, "hash": hash}
+	case "/requestdl":
+		f.links.Add(1)
+		if r.URL.Query().Get("token") != f.secret || r.URL.Query().Get("redirect") != "false" {
+			t.Error("wrong download auth")
+		}
+		// Real TorBox CDN links embed the account key.
+		data = "https://cdn.example/dl/" + f.secret + "/" + r.URL.Query().Get("torrent_id") + "/" + r.URL.Query().Get("file_id")
+	default:
+		t.Error("unexpected TorBox endpoint", r.URL.Path)
+		w.WriteHeader(404)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": data})
+}
+
 func TestTorBoxStreamAndPlayback(t *testing.T) {
-	hashA := strings.Repeat("a", 40)
-	hashB := strings.Repeat("b", 40)
-	hashC := strings.Repeat("c", 40)
-	hashD := strings.Repeat("d", 40)
+	hashA, hashB, hashC, hashD, hashE := strings.Repeat("a", 40), strings.Repeat("b", 40), strings.Repeat("c", 40), strings.Repeat("d", 40), strings.Repeat("e", 40)
 	filenameA := "Example.2024.IMAX.2160p.WEB-DL.DV.HDR10.mkv"
 	filenameB := "Example.2024.1080p.WEB-DL.mkv"
 	filenameC := "Example.2024.2160p.REMUX.mkv"
 	filenameD := "Example.2024.2160p.WEB-DL.DV.HDR10.mkv"
-	const secret = "torbox-fixture-secret"
-	var lists, lookups, links atomic.Int32
-	var notPresent atomic.Bool
-	torrent := func(id int, hash, name string, ready bool, fileID int) map[string]any {
-		return map[string]any{"id": id, "hash": hash, "download_finished": true, "download_present": ready, "files": []any{map[string]any{"id": fileID, "name": name, "size": 1234567890}}}
+	file := func(id int, name string, size int) map[string]any {
+		return map[string]any{"id": id, "name": name, "short_name": name[strings.LastIndex(name, "/")+1:], "size": size}
 	}
-	a := torrent(11, hashA, filenameA, true, 41)
-	b := torrent(22, hashB, filenameB, true, 72)
-	c := torrent(33, hashC, filenameC, false, 99)
-	d := torrent(44, hashD, filenameD, true, 13)
-	tb := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" {
-			t.Error("account mutation attempted")
-		}
-		var data any
-		switch r.URL.Path {
-		case "/mylist":
-			if r.Header.Get("Authorization") != "Bearer "+secret {
-				t.Error("auth missing")
-			}
-			if r.URL.Query().Get("id") != "" {
-				lookups.Add(1)
-				if r.URL.Query().Get("id") != "11" || r.URL.Query().Get("bypass_cache") != "true" {
-					t.Error("wrong torrent lookup")
-				}
-				data = torrent(11, hashA, filenameA, !notPresent.Load(), 41)
-			} else {
-				lists.Add(1)
-				data = []any{a, b, c, d}
-			}
-		case "/requestdl":
-			links.Add(1)
-			if r.URL.Query().Get("token") != secret || r.URL.Query().Get("torrent_id") != "11" || r.URL.Query().Get("file_id") != "41" {
-				t.Error("wrong file ID or auth")
-			}
-			data = "https://cdn.example/fixture?signature=abc"
-		default:
-			t.Error("unexpected TorBox endpoint")
-			w.WriteHeader(404)
-			return
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": data})
-	}))
-	defer tb.Close()
+	const secret = "torbox-fixture-secret"
+	tb := &torboxFixture{t: t, secret: secret,
+		cached:  map[string]int{hashA: 11, hashB: 22, hashD: 44, hashE: 55},
+		library: map[string]int{hashB: 22, hashD: 43},
+		files: map[string][]any{
+			hashA: {file(40, "Example A/Sample/sample.mkv", 1000), file(41, "Example A/"+filenameA, 1234567890), file(42, "Example A/readme.txt", 10)},
+			hashB: {file(72, "Example B/"+filenameB, 1234567890)},
+			hashD: {file(13, "Example D/"+filenameD, 1234567890)},
+			hashE: {file(1, "One/"+filenameC, 1234567890), file(2, "Two/"+filenameC, 1234567890)},
+		}}
+	server := httptest.NewServer(tb)
+	defer server.Close()
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		stream := func(hash, name, seed string) map[string]any {
-			return map[string]any{"infoHash": hash, "fileIdx": 0, "description": name + "\n👤 " + seed, "behaviorHints": map[string]any{"filename": name, "proxyHeaders": map[string]any{"Authorization": "upstream-secret"}}}
+			return map[string]any{"infoHash": hash, "fileIdx": 0, "description": name + "\n👤 " + seed, "behaviorHints": map[string]any{"filename": name, "bingeGroup": "upstream|" + hash[:1], "proxyHeaders": map[string]any{"Authorization": "upstream-secret"}}}
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"streams": []any{stream(hashA, filenameA, "0"), stream(hashB, filenameB, "1700"), stream(hashC, filenameC, "9999"), stream(hashD, filenameD, "900"), stream(strings.Repeat("e", 40), filenameC, "99999")}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"streams": []any{stream(hashA, filenameA, "0"), stream(hashB, filenameB, "1700"), stream(hashC, filenameC, "9999"), stream(hashD, filenameD, "900"), stream(hashE, filenameC, "99999")}})
 	}))
 	defer upstream.Close()
-	h := &Handler{Config: engine.Defaults(), Upstreams: []string{upstream.URL}, Private: true, FeedToken: strings.Repeat("f", 32), APIToken: strings.Repeat("a", 32), PublicBase: "https://addon.example", TorBox: &torbox.Client{Key: secret, Base: tb.URL}}
+	h := &Handler{Config: engine.Defaults(), Upstreams: []string{upstream.URL}, Private: true, FeedToken: strings.Repeat("f", 32), APIToken: strings.Repeat("a", 32), PublicBase: "https://addon.example", TorBox: &torbox.Client{Key: secret, Base: server.URL}}
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/stremio/"+h.FeedToken+"/stream/movie/tt1234567.json", nil))
 	if w.Code != 200 {
@@ -85,48 +138,110 @@ func TestTorBoxStreamAndPlayback(t *testing.T) {
 	if e := json.Unmarshal(w.Body.Bytes(), &body); e != nil {
 		t.Fatal(e)
 	}
+	// Uncached C and ambiguous E are dropped; ranking is ours, IMAX first.
 	if len(body.Streams) != 3 || body.Streams[0]["name"] != "Best · TB · 4K · IMAX · DV · HDR10" || body.Streams[1]["name"] != "TB · 1080p" || body.Streams[2]["name"] != "TB · 4K · DV · HDR10" {
 		t.Fatal(body)
 	}
-	if lists.Load() != 1 || lookups.Load() != 0 || links.Load() != 0 {
-		t.Fatal("eager playback resolution")
+	hints := body.Streams[0]["behaviorHints"].(map[string]any)
+	if hints["filename"] != filenameA || hints["bingeGroup"] != "upstream|a" || hints["videoSize"] != float64(1234567890) || hints["proxyHeaders"] != nil {
+		t.Fatal(hints)
+	}
+	if tb.checks.Load() != 1 || tb.lists.Load() != 0 || tb.lookups.Load() != 0 || tb.adds.Load() != 0 || tb.links.Load() != 0 {
+		t.Fatal("eager playback resolution or account mutation during listing")
 	}
 	if strings.Contains(w.Body.String(), secret) || strings.Contains(w.Body.String(), "upstream-secret") || strings.Contains(w.Body.String(), "\"infoHash\"") {
 		t.Fatal("raw credentials or P2P leaked")
 	}
-	link := body.Streams[0]["url"].(string)
-	u, e := url.Parse(link)
-	if e != nil {
-		t.Fatal(e)
+	path := func(i int) string {
+		u, e := url.Parse(body.Streams[i]["url"].(string))
+		if e != nil || u.Host != "addon.example" {
+			t.Fatal(e, u)
+		}
+		return u.Path
 	}
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", u.Path, nil))
-	if w.Code != 307 || w.Header().Get("Location") != "https://cdn.example/fixture?signature=abc" || links.Load() != 1 || lookups.Load() != 1 {
-		t.Fatal(w.Code, w.Body.String(), links.Load(), lookups.Load())
+	play := func(target string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", target, nil))
+		return w
 	}
-	if strings.Contains(w.Header().Get("Location"), secret) || w.Body.Len() != 0 {
-		t.Fatal("unexpected redirect content")
+	// A is cached but not in the account: add it, re-verify, then redirect.
+	w = play(path(0))
+	if w.Code != 307 || w.Header().Get("Location") != "https://cdn.example/dl/"+secret+"/11/41" || w.Body.Len() != 0 || tb.adds.Load() != 1 || tb.lookups.Load() != 1 || tb.links.Load() != 1 {
+		t.Fatal(w.Code, w.Body.String(), tb.adds.Load(), tb.lookups.Load(), tb.links.Load())
 	}
-	// The same route is usable through Vercel rewrite; each playback requests fresh CDN link.
-	ticket := strings.TrimPrefix(u.Path, "/torbox/play/")
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", "/api/stream?resource=torbox-play&ticket="+url.QueryEscape(ticket), nil))
-	if w.Code != 307 || links.Load() != 2 {
-		t.Fatal(w.Code, links.Load())
+	if w.Header().Get("Cache-Control") != "private, no-store" || w.Header().Get("Referrer-Policy") != "no-referrer" {
+		t.Fatal(w.Header())
 	}
-	// Forged ticket, expired ticket, and stale library entry all fail closed.
-	for _, bad := range []string{"x." + strings.Repeat("a", 43), h.ticket(locator{TorrentID: 11, FileID: 41, Hash: hashA, Expires: time.Now().Add(-time.Minute).Unix()})} {
-		w = httptest.NewRecorder()
-		h.ServeHTTP(w, httptest.NewRequest("GET", "/torbox/play/"+bad, nil))
-		if w.Code != 401 {
+	// B is already in the account library: no add.
+	w = play(path(1))
+	if w.Code != 307 || w.Header().Get("Location") != "https://cdn.example/dl/"+secret+"/22/72" || tb.adds.Load() != 1 {
+		t.Fatal(w.Code, tb.adds.Load())
+	}
+	// A stale library entry is re-verified; the deleted torrent is re-added.
+	w = play(path(2))
+	if w.Code != 307 || w.Header().Get("Location") != "https://cdn.example/dl/"+secret+"/44/13" || tb.adds.Load() != 2 {
+		t.Fatal(w.Code, tb.adds.Load())
+	}
+	// The same route works through the Vercel rewrite; each play requests a fresh link.
+	ticket := strings.TrimPrefix(path(0), "/torbox/play/")
+	w = play("/api/stream?resource=torbox-play&ticket=" + url.QueryEscape(ticket))
+	if w.Code != 307 || tb.links.Load() != 4 {
+		t.Fatal(w.Code, tb.links.Load())
+	}
+	// Forged and expired tickets fail closed before any TorBox request.
+	before := tb.lists.Load()
+	for _, bad := range []string{"x." + strings.Repeat("a", 43), h.ticket(locator{Hash: hashA, Name: "Example A/" + filenameA, Expires: time.Now().Add(-time.Minute).Unix()}), h.ticket(locator{Hash: hashA, Expires: time.Now().Add(time.Hour).Unix()})} {
+		if w := play("/torbox/play/" + bad); w.Code != 401 {
 			t.Fatal(w.Code)
 		}
 	}
-	notPresent.Store(true)
-	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", u.Path, nil))
-	if w.Code != 409 || links.Load() != 2 {
-		t.Fatal(w.Code, links.Load())
+	if tb.lists.Load() != before {
+		t.Fatal("unverified ticket reached TorBox")
+	}
+	// An ambiguous account file never gets a link.
+	tb.accountFiles.Store([]any{file(1, "One/"+filenameA, 5), file(2, "Two/"+filenameA, 5)})
+	if w := play(path(0)); w.Code != 404 || tb.links.Load() != 4 {
+		t.Fatal(w.Code, tb.links.Load())
+	}
+	tb.accountFiles.Store([]any(nil))
+	// Not present in the account: no link.
+	tb.notPresent.Store(true)
+	if w := play(path(0)); w.Code != 409 || tb.links.Load() != 4 {
+		t.Fatal(w.Code, tb.links.Load())
+	}
+	tb.notPresent.Store(false)
+	// Evicted from TorBox's cache since listing: refuse, never start a download.
+	tb.notCached.Store(true)
+	if w := play(path(0)); w.Code != 409 || !strings.Contains(w.Body.String(), "TORBOX_NOT_CACHED") || strings.Contains(w.Body.String(), secret) || tb.links.Load() != 4 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}
+
+func TestTorBoxSeriesRequiresExactFile(t *testing.T) {
+	hash := strings.Repeat("a", 40)
+	pack := func(name string) map[string]any { return map[string]any{"name": "Show.S01/" + name, "size": 1000} }
+	tb := &torboxFixture{t: t, secret: "key", cached: map[string]int{hash: 7},
+		files: map[string][]any{hash: {pack("Show.S01E01.1080p.WEB-DL.mkv"), pack("Show.S01E02.1080p.WEB-DL.mkv")}}}
+	server := httptest.NewServer(tb)
+	defer server.Close()
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"streams": []any{
+			map[string]any{"infoHash": hash, "fileIdx": 1, "behaviorHints": map[string]any{"filename": "Show.S01E02.1080p.WEB-DL.mkv"}},
+			map[string]any{"infoHash": hash, "fileIdx": 0, "title": "no filename"},
+		}})
+	}))
+	defer upstream.Close()
+	h := &Handler{Config: engine.Defaults(), Upstreams: []string{upstream.URL}, APIToken: strings.Repeat("a", 32), PublicBase: "http://127.0.0.1:8787", TorBox: &torbox.Client{Key: "key", Base: server.URL}}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/stream/series/tt1234567:1:2.json", nil))
+	var body struct {
+		Streams []map[string]any `json:"streams"`
+	}
+	if e := json.Unmarshal(w.Body.Bytes(), &body); e != nil || len(body.Streams) != 1 {
+		t.Fatal(w.Body.String())
+	}
+	if hints := body.Streams[0]["behaviorHints"].(map[string]any); hints["filename"] != "Show.S01E02.1080p.WEB-DL.mkv" {
+		t.Fatal(hints)
 	}
 }
 func TestTorBoxCacheEndpoint(t *testing.T) {
@@ -138,7 +253,7 @@ func TestTorBoxCacheEndpoint(t *testing.T) {
 			w.WriteHeader(429)
 			return
 		}
-		if r.URL.Path != "/checkcached" || r.URL.Query().Get("hash") != hashA+","+hashB {
+		if r.URL.Path != "/checkcached" || r.URL.Query().Get("hash") != hashA+","+hashB || r.URL.Query().Get("list_files") != "false" {
 			t.Error("unexpected cache request")
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": map[string]any{hashA: map[string]any{"hash": hashA}}})

@@ -6,8 +6,11 @@ import (
 	"strings"
 )
 
+// Video reports whether a file is a non-sample video by name and size. Cache
+// listings and account files share this test; account playback additionally
+// requires a real TorBox file ID on the matched file.
 func Video(f File) bool {
-	if f.ID == nil || *f.ID < 0 || f.Size <= 0 {
+	if f.Size <= 0 {
 		return false
 	}
 	name := strings.ToLower(path.Base(strings.ReplaceAll(f.Name, "\\", "/")))
@@ -24,6 +27,7 @@ func full(s string) string     { return strings.TrimPrefix(strings.ReplaceAll(s,
 
 // MatchFile never interprets Stremio fileIdx as TorBox file ID. Full path first,
 // then exact unique basename. Movie-only single video fallback if no filename.
+// Any ambiguity returns no match, so no link is ever issued for it.
 func MatchFile(files []File, filename string, allowSingle bool) (File, bool) {
 	videos := []File{}
 	for _, f := range files {

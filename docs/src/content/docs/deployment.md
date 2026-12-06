@@ -21,7 +21,7 @@ Set environment variables privately:
 
 Use URL-safe feed tokens. Never log or share full feed URLs; they contain a credential. The install URL will be `https://your-project.example/stremio/<feed-token>/manifest.json`. The JSON API uses a Bearer token instead. Use private deployment settings appropriate for Stremio access; Vercel's interactive deployment protection can prevent Stremio requests.
 
-See [TorBox mode](/docs/torbox) for library matching and playback redirects. No API key is exposed to the Stremio client.
+See [TorBox mode](/docs/torbox) for cache matching and playback redirects. The API key never appears in stream lists or manifests; the playback redirect target is a TorBox CDN URL that embeds it, as with Torrentio.
 
 ## Before deployment
 

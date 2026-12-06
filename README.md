@@ -47,8 +47,8 @@ The native parser uses conservative release-suffix patterns rather than the orig
 
 ## TorBox mode
 
-Set `TORBOX_API_KEY` and `STREAM_PUBLIC_BASE_URL` to enable the native read-only TorBox adapter. Configure a distinct private API token as well as the private feed token. This mode matches the authorized upstream candidates to completed files already present in your TorBox library. No account writes, uncached downloads, or P2P fallback. A cache hit on TorBox's shared cache does not by itself prove that a file is available in your account.
+Set `TORBOX_API_KEY` and `STREAM_PUBLIC_BASE_URL` to enable the native TorBox adapter. Configure a distinct private API token as well as the private feed token. Like Torrentio's TorBox mode, it lists the upstream torrents that TorBox reports as cached, matched to an exact video file. Uncached torrents, ambiguous files and P2P streams are dropped.
 
-The first stream still uses the same quality/IMAX ordering; completed TorBox files bypass seeder minimums, including zero seeders. The remaining streams stay seed-sorted. The addon returns short-lived signed playback URLs that resolve to fresh TorBox CDN links only when selected. No video bytes pass through Vercel.
+The order is ours, not Torrentio's: the first stream uses the quality/IMAX ordering; cached TorBox files bypass seeder minimums, including zero seeders, and the remaining streams stay seed-sorted. The addon returns short-lived signed playback URLs. When one is selected, the addon finds the torrent in your account or adds it from TorBox's cache (`add_only_if_cached`, so no download is ever started), re-verifies the exact file, and redirects to a fresh TorBox CDN link. That CDN link embeds the TorBox key, as Torrentio's does; the key never appears in stream lists, manifests or logs. No video bytes pass through Vercel.
 
 See [TorBox guide](docs/src/content/docs/torbox.md) for configuration, cache diagnostics and limitations.
