@@ -1,3 +1,25 @@
-node_modules/
-config.local.json
+# Build outputs
+/dist
+/bin/*-bin
+/bin/*.exe
+
+# Node/npm
+/node_modules/
+/docs/node_modules/
+*.tgz
+npm-debug.log*
+
+# macOS
+.DS_Store
+
+# Astro docs
+/docs/.astro/
+/docs/dist/
+/docs/.vercel/
+/.vercel/
+
+# Operator configuration
 .env
+.env.*
+!.env.example
+config.local.json

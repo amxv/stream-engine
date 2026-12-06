@@ -1,0 +1,28 @@
+---
+title: Vercel deployment
+description: Prepare the private stateless Go Function and independent docs site.
+order: 4
+category: Development
+---
+## API project
+
+Create a Vercel project with repository root as Root Directory and Framework Other only when ready to deploy. `api/stream.go` exports a single HTTP handler. `vercel.json` rewrites public paths to this function, following the Stremio Catalog MCP pattern. No database or background worker is required.
+
+Set environment variables privately:
+
+| Variable | Purpose |
+| --- | --- |
+| STREAM_FEED_TOKEN | Random secret of at least 32 characters for Stremio |
+| STREAM_API_TOKEN | Separate random secret of at least 32 characters for JSON API |
+| STREAM_UPSTREAMS | Comma-separated authorized HTTPS provider base URLs |
+| STREAM_CONFIG_JSON | Optional JSON config override |
+
+Use URL-safe feed tokens. Never log or share full feed URLs; they contain a credential. The install URL will be `https://your-project.example/stremio/<feed-token>/manifest.json`. The JSON API uses a Bearer token instead. Use private deployment settings appropriate for Stremio access; Vercel's interactive deployment protection can prevent Stremio requests.
+
+## Before deployment
+
+Run `make check`, `make build`, and local fixture tests. Set environment variables in Vercel, not the repository. Disable Git automatic deployments (already configured). Link and deploy manually only with explicit approval. A real Vercel preview and actual provider/TV smoke test are still required.
+
+## Docs project
+
+The template's Astro/ZueDocs site is a separate Vercel project with Root Directory `docs`. Keep Git auto-deployment disabled. Provision project-scoped credentials only after approval using the template helper, then opt into docs CI with repository variable DOCS_DEPLOY_ENABLED=true. Run `make docs-install`, `make docs-test`, `make docs-check` locally. The docs workflow builds and deploys static output only when enabled.

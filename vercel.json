@@ -1,0 +1,12 @@
+{
+ "$schema":"https://openapi.vercel.sh/vercel.json",
+ "framework":null,
+ "functions":{"api/*.go":{"maxDuration":30}},
+ "rewrites":[
+  {"source":"/healthz","destination":"/api/stream?resource=health"},
+  {"source":"/v1/:action(schema|parse|rank|explain)","destination":"/api/stream?resource=:action"},
+  {"source":"/stremio/:token/manifest.json","destination":"/api/stream?resource=manifest&token=:token"},
+  {"source":"/stremio/:token/stream/:type/:id.json","destination":"/api/stream?resource=stream&token=:token&type=:type&id=:id"}
+ ],
+ "git":{"deploymentEnabled":false}
+}

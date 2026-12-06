@@ -1,0 +1,8 @@
+docs/
+dist/
+node_modules/
+tests/
+.github/
+.env
+.env.local
+config.local.json

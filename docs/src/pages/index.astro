@@ -1,0 +1,42 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "zuedocs/layouts/BaseLayout.astro";
+import { primaryNav, siteConfig } from "../data/docs";
+const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+const features = [
+  { title: "Best first", body: "Rank the highest eligible quality first, with IMAX as a tie-breaker." },
+  { title: "Seeders next", body: "Sort the remaining candidates by seeds, with deterministic tie-breaking." },
+  { title: "Explainable", body: "Every exclusion and promotion is machine-readable JSON. No scoring black box." },
+  { title: "Go + Vercel", body: "One native CLI and one stateless, token-protected Stremio function." }
+];
+---
+<BaseLayout title={siteConfig.name} description={siteConfig.description} siteConfig={siteConfig} primaryNav={primaryNav}>
+  <section class="hero shell">
+    <div class="hero__copy">
+      <p class="section-label">Go · Stremio · JSON</p>
+      <h1>The best stream, first.</h1>
+      <p class="hero__lede">Deterministic filtering and minimal labels for authorized media streams. Prioritize quality, then keep the alternatives seed-sorted.</p>
+      <div class="hero__actions">
+        <a class="button button--solid" href="/docs/quickstart">Quickstart</a>
+        <a class="button button--ghost" href="/docs/command-reference">Command reference</a>
+      </div>
+    </div>
+    <aside class="hero__panel">
+      <p class="hero__panel-label">Ranking example</p>
+      <ul class="hero__signal-list">
+        <li><strong>Best · 4K · IMAX · DV · HDR10</strong> — 40 seeds</li>
+        <li>1080p — 1,700 seeds</li>
+        <li>4K · DV · HDR10 — 900 seeds</li>
+      </ul>
+      <div class="hero__terminal"><span>$ stream-engine explain &lt; streams.json</span></div>
+    </aside>
+  </section>
+  <section class="shell section-grid">
+    <div class="section-heading"><p class="section-label">Design</p><h2>Small and predictable.</h2></div>
+    <div class="proof-grid">{features.map((item) => <article class="proof-card"><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
+  </section>
+  <section class="shell docs-teaser">
+    <div class="section-heading"><p class="section-label">Guides</p><h2>From JSON to Stremio.</h2></div>
+    <div class="docs-teaser__grid">{docs.map((entry) => <a class="docs-teaser__card" href={`/docs/${entry.id}`}><span>{entry.data.category}</span><h3>{entry.data.title}</h3><p>{entry.data.summary ?? entry.data.description}</p></a>)}</div>
+  </section>
+</BaseLayout>
