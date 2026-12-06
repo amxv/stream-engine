@@ -26,7 +26,7 @@ This mode works like Torrentio's TorBox integration with only cached streams sho
 2. Check up to 1,000 distinct torrent hashes against TorBox's shared cache, with file listings, in concurrent batches of 100.
 3. Match the upstream filename to one cached video file: full path first, then unique exact basename. A movie with one unambiguous video file can match without a filename. Series require an exact filename or unique basename.
 4. Drop uncached torrents, ambiguous files and anything else without an exact match. No P2P fallback.
-5. Mark matched files ready. Zero seeds do not exclude a ready file. Preserve the quality and IMAX tie-breaks; sort the alternatives by seed count.
+5. Mark matched files ready. Zero seeds do not exclude a ready file. Rank with the standard quality-tier order (see [ranking](/docs/ranking)).
 6. Return short-lived signed playback URLs. Titles use the same quality labels as other streams, without a TorBox tag. Listing never adds torrents or requests links.
 
 ## Playback

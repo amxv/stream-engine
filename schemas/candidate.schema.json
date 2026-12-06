@@ -53,6 +53,15 @@
         "screener"
       ]
     },
+    "codec": {
+      "enum": [
+        "unknown",
+        "hevc",
+        "avc",
+        "av1",
+        "other"
+      ]
+    },
     "imax": {
       "enum": [
         "yes",

@@ -15,6 +15,7 @@ type Candidate struct {
 	Resolution             *int           `json:"resolution,omitempty"`
 	DynamicRange           []string       `json:"dynamicRange,omitempty"`
 	Source                 string         `json:"source,omitempty"`
+	Codec                  string         `json:"codec,omitempty"`
 	IMAX                   string         `json:"imax,omitempty"`
 	EnglishSubtitles       string         `json:"englishSubtitles,omitempty"`
 	SubtitleEvidence       string         `json:"subtitleEvidence,omitempty"`
@@ -35,6 +36,7 @@ type Stream struct {
 	Resolution       *int              `json:"resolution"`
 	DynamicRange     []string          `json:"dynamicRange"`
 	Source           string            `json:"source"`
+	Codec            string            `json:"codec"`
 	IMAX             string            `json:"imax"`
 	EnglishSubtitles string            `json:"englishSubtitles"`
 	SubtitleEvidence string            `json:"subtitleEvidence"`
@@ -75,7 +77,7 @@ type Config struct {
 }
 
 func Defaults() Config {
-	return Config{1, Filter{ExcludeSources: []string{"cam", "screener"}, MinSeeders: 1, AllowUnknownSeeders: true}, Ranking{"best-then-seeders", true, true, 20}, Device{true, true, false, 2160}}
+	return Config{1, Filter{ExcludeSources: []string{"cam", "screener"}, MinSeeders: 1, AllowUnknownSeeders: true}, Ranking{"quality", true, true, 20}, Device{true, true, false, 2160}}
 }
 func ParseConfig(data []byte) (Config, error) {
 	c := Defaults()

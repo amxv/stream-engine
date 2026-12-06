@@ -13,7 +13,7 @@
     "allowPending": false
   },
   "ranking": {
-    "mode": "best-then-seeders",
+    "mode": "quality",
     "preferImax": true,
     "preferEnglishSubtitles": true,
     "maxResults": 20

@@ -138,8 +138,9 @@ func TestTorBoxStreamAndPlayback(t *testing.T) {
 	if e := json.Unmarshal(w.Body.Bytes(), &body); e != nil {
 		t.Fatal(e)
 	}
-	// Uncached C and ambiguous E are dropped; ranking is ours, IMAX first.
-	if len(body.Streams) != 3 || body.Streams[0]["name"] != "Best · 4K · IMAX · DV · HDR10" || body.Streams[1]["name"] != "1080p" || body.Streams[2]["name"] != "4K · DV · HDR10" {
+	// Uncached C and ambiguous E are dropped; ranking is ours: quality tier
+	// first (IMAX leads its tier), and seeds only order streams within a tier.
+	if len(body.Streams) != 3 || body.Streams[0]["name"] != "Best · 4K · IMAX · DV · HDR10" || body.Streams[1]["name"] != "4K · DV · HDR10" || body.Streams[2]["name"] != "1080p" {
 		t.Fatal(body)
 	}
 	hints := body.Streams[0]["behaviorHints"].(map[string]any)
@@ -173,12 +174,12 @@ func TestTorBoxStreamAndPlayback(t *testing.T) {
 		t.Fatal(w.Header())
 	}
 	// B is already in the account library: no add.
-	w = play(path(1))
+	w = play(path(2))
 	if w.Code != 307 || w.Header().Get("Location") != "https://cdn.example/dl/"+secret+"/22/72" || tb.adds.Load() != 1 {
 		t.Fatal(w.Code, tb.adds.Load())
 	}
-	// A stale library entry is re-verified; the deleted torrent is re-added.
-	w = play(path(2))
+	// A stale library entry (D) is re-verified; the deleted torrent is re-added.
+	w = play(path(1))
 	if w.Code != 307 || w.Header().Get("Location") != "https://cdn.example/dl/"+secret+"/44/13" || tb.adds.Load() != 2 {
 		t.Fatal(w.Code, tb.adds.Load())
 	}

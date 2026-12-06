@@ -16,11 +16,20 @@ var englishTrack = regexp.MustCompile("(?i)^(en|eng|english)([-_].+)?$")
 var patterns = map[string]*regexp.Regexp{}
 
 func init() {
-	for _, p := range []string{"4320p|8k", "2160p|4k|uhd", "1080p", "720p", "480p", "dv|dolby[ ._-]+vision|dovi", "hdr10[+]|hdr10plus", "hdr", "sdr", "cam|hdcam|telesync|hdts", "screener|dvdscr", "remux", "blu[ ._-]?ray|bdrip|brrip", "web[ ._-]?dl", "web[ ._-]?rip", "hdtv", "dvd|dvdrip", "(?:eng|english)[ ._-]+(?:subs?|subtitles?)|(?:subs?|subtitles?)[ ._-]+(?:eng|english)", "imax(?:[ ._-]+enhanced)?", "sample|trailer|featurette"} {
+	for _, p := range []string{"4320p", "2160p", "1080p", "720p", "480p", "8k", "4k|uhd", "dv|dolby[ ._-]+vision|dovi", hdr10Plus, "hdr", "sdr", "cam|hdcam|telesync|hdts", "screener|dvdscr", "(?:bd|uhd)[ ._-]?remux|remux", "blu[ ._-]?ray|bdrip|brrip", "web", "web[ ._-]?dl", "web[ ._-]?rip", "hdtv", "dvd|dvdrip", "(?:eng|english)[ ._-]+(?:subs?|subtitles?)|(?:subs?|subtitles?)[ ._-]+(?:eng|english)", "imax(?:[ ._-]+enhanced)?", "sample|trailer|featurette", codecHEVC, codecAVC, codecAV1, codecOther} {
 		patterns[p] = regexp.MustCompile("(?i)(^|[^a-z0-9])(?:" + p + ")([^a-z0-9]|$)")
 	}
 }
 func token(s, p string) bool { return patterns[p].MatchString(s) }
+
+const hdr10Plus = "hdr10[+]|hdr10plus|hdr10p"
+
+const (
+	codecHEVC  = "[xh][ ._-]?265|hevc"
+	codecAVC   = "[xh][ ._-]?264|avc"
+	codecAV1   = "av1"
+	codecOther = "xvid|divx|vp9|mpeg[ ._-]?2"
+)
 
 var hdr10 = regexp.MustCompile("(?i)(^|[^a-z0-9])hdr10([^a-z0-9+]|$)")
 
@@ -76,10 +85,11 @@ func Normalize(c Candidate) Stream {
 		}
 		s.Evidence[key] = e
 	}
+	// Explicit pixel heights win over 4K/UHD/8K aliases: "UHD BluRay 1080p" is 1080p.
 	for _, r := range []struct {
 		n int
 		p string
-	}{{4320, "4320p|8k"}, {2160, "2160p|4k|uhd"}, {1080, "1080p"}, {720, "720p"}, {480, "480p"}} {
+	}{{4320, "4320p"}, {2160, "2160p"}, {1080, "1080p"}, {720, "720p"}, {480, "480p"}, {4320, "8k"}, {2160, "4k|uhd"}} {
 		if token(tail, r.p) {
 			s.Resolution = ptr(r.n)
 			break
@@ -92,7 +102,7 @@ func Normalize(c Candidate) Stream {
 	if token(tail, "dv|dolby[ ._-]+vision|dovi") {
 		s.DynamicRange = append(s.DynamicRange, "dv")
 	}
-	if token(tail, "hdr10[+]|hdr10plus") {
+	if token(tail, hdr10Plus) {
 		s.DynamicRange = append(s.DynamicRange, "hdr10plus")
 	}
 	if hdr10.MatchString(tail) {
@@ -111,7 +121,7 @@ func Normalize(c Candidate) Stream {
 			s.DynamicRange = []string{}
 		}
 	}
-	for _, v := range []struct{ s, p string }{{"cam", "cam|hdcam|telesync|hdts"}, {"screener", "screener|dvdscr"}, {"remux", "remux"}, {"bluray", "blu[ ._-]?ray|bdrip|brrip"}, {"webdl", "web[ ._-]?dl"}, {"webrip", "web[ ._-]?rip"}, {"hdtv", "hdtv"}, {"dvd", "dvd|dvdrip"}} {
+	for _, v := range []struct{ s, p string }{{"cam", "cam|hdcam|telesync|hdts"}, {"screener", "screener|dvdscr"}, {"remux", "(?:bd|uhd)[ ._-]?remux|remux"}, {"bluray", "blu[ ._-]?ray|bdrip|brrip"}, {"webdl", "web[ ._-]?dl"}, {"webrip", "web[ ._-]?rip"}, {"webdl", "web"}, {"hdtv", "hdtv"}, {"dvd", "dvd|dvdrip"}} {
 		if token(tail, v.p) {
 			s.Source = v.s
 			break
@@ -120,6 +130,17 @@ func Normalize(c Candidate) Stream {
 	field("source", c.Source != "", s.Source != "unknown")
 	if c.Source != "" {
 		s.Source = c.Source
+	}
+	s.Codec = "unknown"
+	for _, v := range []struct{ s, p string }{{"hevc", codecHEVC}, {"avc", codecAVC}, {"av1", codecAV1}, {"other", codecOther}} {
+		if token(tail, v.p) {
+			s.Codec = v.s
+			break
+		}
+	}
+	field("codec", c.Codec != "", s.Codec != "unknown")
+	if c.Codec != "" {
+		s.Codec = c.Codec
 	}
 	if token(tail, "imax(?:[ ._-]+enhanced)?") {
 		s.IMAX = "yes"

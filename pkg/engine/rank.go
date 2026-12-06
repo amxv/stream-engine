@@ -6,34 +6,49 @@ import (
 	"strings"
 )
 
-var sourceRank = map[string]int64{"unknown": 0, "dvd": 1, "hdtv": 2, "webrip": 3, "webdl": 4, "bluray": 5, "remux": 6, "cam": -2, "screener": -1}
+// sourceRank orders remux before BluRay/BDRip encodes before WEB-DL; WEBRip,
+// HDTV, DVD and unknown share the next group. CAM and screeners (excluded by
+// default) come last.
+var sourceRank = map[string]int64{"remux": 3, "bluray": 2, "webdl": 1, "cam": -2, "screener": -1}
+
+// codecRank orders HEVC before AVC; AV1, other and unknown codecs follow.
+var codecRank = map[string]int64{"hevc": 2, "avc": 1}
 
 func trusted(s Stream) bool { return s.SubtitleEvidence == "probe" || s.SubtitleEvidence == "provider" }
-func DynamicRank(s Stream, c Config) int64 {
+
+// DynamicTier is the device-compatible dynamic-range tier: DV with HDR10
+// (HDR10+ counts as HDR10) 5, DV with generic HDR 4, DV 3, HDR10 2, generic
+// HDR 1, SDR or unknown 0, and -1 when no tagged layer can play on the device.
+func DynamicTier(s Stream, c Config) int64 {
 	d := func(v string) bool { return slices.Contains(s.DynamicRange, v) }
-	fallback := d("hdr10") && c.Device.SupportsHDR10 || d("hdr10plus") && c.Device.SupportsHDR10Plus
-	if d("dv") && c.Device.SupportsDV {
-		if fallback {
-			return 6
-		}
+	dv := d("dv") && c.Device.SupportsDV
+	hdr10 := d("hdr10") && c.Device.SupportsHDR10 || d("hdr10plus") && (c.Device.SupportsHDR10 || c.Device.SupportsHDR10Plus)
+	hdr := d("hdr") && c.Device.SupportsHDR10
+	switch {
+	case dv && hdr10:
 		return 5
-	}
-	if d("hdr10plus") && c.Device.SupportsHDR10Plus {
+	case dv && hdr:
 		return 4
-	}
-	if d("hdr10") && c.Device.SupportsHDR10 {
+	case dv:
 		return 3
-	}
-	if d("hdr") && c.Device.SupportsHDR10 {
+	case hdr10:
 		return 2
-	}
-	if d("sdr") || len(s.DynamicRange) == 0 {
+	case hdr:
 		return 1
+	case d("sdr") || len(s.DynamicRange) == 0:
+		return 0
 	}
 	return -1
 }
+
+// QualityKey compares descending: resolution (unknown last), dynamic-range tier
+// at 4K and above, IMAX, source, codec, seeds, English subtitles.
 func QualityKey(s Stream, c Config) []int64 {
-	var imax, sub int64
+	var dynamic, imax, sub int64
+	resolution := int64(val(s.Resolution, 0))
+	if resolution >= 2160 {
+		dynamic = DynamicTier(s, c)
+	}
 	if c.Ranking.PreferIMAX && s.IMAX == "yes" {
 		imax = 1
 	}
@@ -44,8 +59,11 @@ func QualityKey(s Stream, c Config) []int64 {
 			sub = 1
 		}
 	}
-	return []int64{int64(val(s.Resolution, 0)), DynamicRank(s, c), sourceRank[s.Source], imax, sub, val(s.Seeders, int64(-1))}
+	return []int64{resolution, dynamic, imax, sourceRank[s.Source], codecRank[s.Codec], val(s.Seeders, int64(-1)), sub}
 }
+
+var keyReasons = []string{"BEST_RESOLUTION", "PREFERRED_DYNAMIC_RANGE", "IMAX_TIEBREAK", "PREFERRED_SOURCE", "PREFERRED_CODEC", "SEEDER_TIEBREAK", "ENGLISH_SUBTITLES_TIEBREAK"}
+
 func Exclusion(s Stream, c Config) []string {
 	f := c.Filter
 	out := []string{}
@@ -61,7 +79,7 @@ func Exclusion(s Stream, c Config) []string {
 	if f.MinResolution != nil && val(s.Resolution, 0) < *f.MinResolution {
 		out = append(out, "BELOW_MIN_RESOLUTION")
 	}
-	if DynamicRank(s, c) < 0 {
+	if DynamicTier(s, c) < 0 {
 		out = append(out, "UNSUPPORTED_DYNAMIC_RANGE")
 	}
 	if s.Availability == "unavailable" || s.Availability == "pending" && !f.AllowPending {
@@ -176,16 +194,13 @@ func Rank(input []Candidate, c Config) Result {
 				a, b := QualityKey(all[0], c), QualityKey(all[1], c)
 				for i := range a {
 					if a[i] != b[i] {
-						reason = []string{"BEST_RESOLUTION", "PREFERRED_DYNAMIC_RANGE", "PREFERRED_SOURCE", "IMAX_TIEBREAK", "ENGLISH_SUBTITLES_TIEBREAK", "SEEDER_TIEBREAK"}[i]
+						reason = keyReasons[i]
 						break
 					}
 				}
 			}
 		}
 		r.Reasons = append(r.Reasons, reason)
-	}
-	if c.Ranking.Mode == "best-then-seeders" && len(all) > 1 {
-		slices.SortFunc(all[1:], seed)
 	}
 	if c.Ranking.Mode == "seeders" {
 		slices.SortFunc(all, seed)

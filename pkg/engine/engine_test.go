@@ -35,7 +35,7 @@ func TestRanking(t *testing.T) {
 	cs := fixture(t)
 	cfg := Defaults()
 	r := Rank(cs, cfg)
-	if !reflect.DeepEqual(ids(r), []string{"A", "C", "B", "D"}) || !reflect.DeepEqual(r.Reasons, []string{"IMAX_TIEBREAK"}) || len(r.Excluded) != 2 {
+	if !reflect.DeepEqual(ids(r), []string{"A", "B", "D", "C"}) || !reflect.DeepEqual(r.Reasons, []string{"IMAX_TIEBREAK"}) || len(r.Excluded) != 2 {
 		t.Fatalf("%+v", r)
 	}
 	slices.Reverse(cs)
@@ -139,7 +139,7 @@ func TestPlaybackPreservation(t *testing.T) {
 	}
 }
 func TestSchema(t *testing.T) {
-	for _, raw := range []string{`{"unknown":true}`, `{"ranking":{"maxResults":0}}`, `{"version":2}`} {
+	for _, raw := range []string{`{"unknown":true}`, `{"ranking":{"maxResults":0}}`, `{"ranking":{"mode":"best-then-seeders"}}`, `{"version":2}`} {
 		if _, e := ParseConfig([]byte(raw)); e == nil {
 			t.Fatal(raw)
 		}

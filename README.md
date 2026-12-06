@@ -1,6 +1,6 @@
 # Stream Engine
 
-A small native Go CLI and stateless Stremio stream-ranking addon for media you are authorized to access. The best eligible stream is first; other streams are ordered by seeders. IMAX breaks otherwise equal quality ties.
+A small native Go CLI and stateless Stremio stream-ranking addon for media you are authorized to access. Streams are ordered by quality tier (4K DV + HDR10 down to 720p, unknown last), then IMAX, source, codec and seeds within a tier.
 
 ## Local development
 
@@ -49,6 +49,6 @@ The native parser uses conservative release-suffix patterns rather than the orig
 
 Set `TORBOX_API_KEY` and `STREAM_PUBLIC_BASE_URL` to enable the native TorBox adapter. Configure a distinct private API token as well as the private feed token. Like Torrentio's TorBox mode, it lists the upstream torrents that TorBox reports as cached, matched to an exact video file. Uncached torrents, ambiguous files and P2P streams are dropped.
 
-The order is ours, not Torrentio's: the first stream uses the quality/IMAX ordering; cached TorBox files bypass seeder minimums, including zero seeders, and the remaining streams stay seed-sorted. The addon returns short-lived signed playback URLs. When one is selected, the addon finds the torrent in your account or adds it from TorBox's cache (`add_only_if_cached`, so no download is ever started), re-verifies the exact file, and redirects to a fresh TorBox CDN link. That CDN link embeds the TorBox key, as Torrentio's does; the key never appears in stream lists, manifests or logs. No video bytes pass through Vercel.
+The order is ours, not Torrentio's: the same quality-tier ranking applies, and cached TorBox files bypass seeder minimums, including zero seeders. The addon returns short-lived signed playback URLs. When one is selected, the addon finds the torrent in your account or adds it from TorBox's cache (`add_only_if_cached`, so no download is ever started), re-verifies the exact file, and redirects to a fresh TorBox CDN link. That CDN link embeds the TorBox key, as Torrentio's does; the key never appears in stream lists, manifests or logs. No video bytes pass through Vercel.
 
 See [TorBox guide](docs/src/content/docs/torbox.md) for configuration, cache diagnostics and limitations.

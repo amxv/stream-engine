@@ -31,13 +31,13 @@ func TestAdapterAndRoutes(t *testing.T) {
 		if e := json.Unmarshal(w.Body.Bytes(), &body); e != nil {
 			t.Fatal(e)
 		}
-		if len(body.Streams) != 3 || body.Streams[0]["infoHash"] != "a" || body.Streams[1]["infoHash"] != "c" || body.Streams[2]["infoHash"] != "b" {
+		if len(body.Streams) != 3 || body.Streams[0]["infoHash"] != "a" || body.Streams[1]["infoHash"] != "b" || body.Streams[2]["infoHash"] != "c" {
 			t.Fatal(body)
 		}
 		if body.Streams[0]["name"] != "Best · 4K · IMAX · DV · HDR10" {
 			t.Fatal(body.Streams[0])
 		}
-		if strings.Contains(body.Streams[1]["description"].(string), "Eng subs") {
+		if strings.Contains(body.Streams[2]["description"].(string), "Eng subs") {
 			t.Fatal("external subs inferred as embedded")
 		}
 	}

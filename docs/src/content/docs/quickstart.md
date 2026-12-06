@@ -15,7 +15,7 @@ make build
 ./dist/stream-engine explain < tests/fixtures.json
 ```
 
-The fixture uses synthetic release metadata. Its best eligible release is 4K IMAX DV/HDR10 even with fewer seeds. Other eligible results are seed-sorted.
+The fixture uses synthetic release metadata. Its best eligible release is 4K IMAX DV/HDR10 even with fewer seeds. The other 4K DV/HDR10 releases follow by seeds, then the 1080p release.
 
 ## Configure
 
