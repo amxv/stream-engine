@@ -1,0 +1,115 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "excludeSources": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "unknown",
+              "dvd",
+              "hdtv",
+              "webrip",
+              "webdl",
+              "bluray",
+              "remux",
+              "cam",
+              "screener"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "minResolution": {
+          "enum": [
+            null,
+            480,
+            720,
+            1080,
+            2160,
+            4320
+          ]
+        },
+        "minSeeders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxSizeBytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "requireEnglishSubtitles": {
+          "type": "boolean"
+        },
+        "allowUnknownSeeders": {
+          "type": "boolean"
+        },
+        "allowPending": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    },
+    "ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "best-then-seeders",
+            "quality",
+            "seeders"
+          ]
+        },
+        "preferImax": {
+          "type": "boolean"
+        },
+        "preferEnglishSubtitles": {
+          "type": "boolean"
+        },
+        "maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": []
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supportsDV": {
+          "type": "boolean"
+        },
+        "supportsHDR10": {
+          "type": "boolean"
+        },
+        "supportsHDR10Plus": {
+          "type": "boolean"
+        },
+        "maxResolution": {
+          "enum": [
+            480,
+            720,
+            1080,
+            2160,
+            4320
+          ]
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

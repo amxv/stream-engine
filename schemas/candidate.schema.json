@@ -1,0 +1,126 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "filename": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "resolution": {
+      "enum": [
+        null,
+        480,
+        720,
+        1080,
+        2160,
+        4320
+      ]
+    },
+    "dynamicRange": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dv",
+          "hdr10plus",
+          "hdr10",
+          "hdr",
+          "sdr"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "source": {
+      "enum": [
+        "unknown",
+        "dvd",
+        "hdtv",
+        "webrip",
+        "webdl",
+        "bluray",
+        "remux",
+        "cam",
+        "screener"
+      ]
+    },
+    "imax": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "englishSubtitles": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "subtitleEvidence": {
+      "enum": [
+        "probe",
+        "provider",
+        "filename",
+        "unknown"
+      ]
+    },
+    "subtitleTracks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "subtitleTracksComplete": {
+      "type": "boolean"
+    },
+    "seeders": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "sizeBytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "availability": {
+      "enum": [
+        "ready",
+        "p2p",
+        "pending",
+        "unavailable",
+        "unknown"
+      ]
+    },
+    "matched": {
+      "type": "boolean"
+    },
+    "identity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "playback": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
