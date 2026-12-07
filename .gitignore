@@ -23,3 +23,7 @@ npm-debug.log*
 .env.*
 !.env.example
 config.local.json
+.vercel
+.env*
+.agents/gg/queue.md
+tmp/
