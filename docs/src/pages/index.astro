@@ -5,7 +5,7 @@ import { primaryNav, siteConfig } from "../data/docs";
 const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
 const features = [
   { title: "Best first", body: "Rank the highest eligible quality first, with IMAX as a tie-breaker." },
-  { title: "Seeders next", body: "Sort the remaining candidates by seeds, with deterministic tie-breaking." },
+  { title: "Quality tiers", body: "Within each tier, prefer IMAX, source, codec, then seeds." },
   { title: "Explainable", body: "Every exclusion and promotion is machine-readable JSON. No scoring black box." },
   { title: "Go + Vercel", body: "One native CLI and one stateless, token-protected Stremio function." }
 ];
@@ -15,7 +15,7 @@ const features = [
     <div class="hero__copy">
       <p class="section-label">Go · Stremio · JSON</p>
       <h1>The best stream, first.</h1>
-      <p class="hero__lede">Deterministic filtering and minimal labels for authorized media streams. Prioritize quality, then keep the alternatives seed-sorted.</p>
+      <p class="hero__lede">Deterministic filtering and minimal labels for authorized media streams. Prioritize quality tiers with deterministic tie-breaking.</p>
       <div class="hero__actions">
         <a class="button button--solid" href="/docs/quickstart">Quickstart</a>
         <a class="button button--ghost" href="/docs/command-reference">Command reference</a>
@@ -25,8 +25,8 @@ const features = [
       <p class="hero__panel-label">Ranking example</p>
       <ul class="hero__signal-list">
         <li><strong>Best · 4K · IMAX · DV · HDR10</strong> — 40 seeds</li>
-        <li>1080p — 1,700 seeds</li>
         <li>4K · DV · HDR10 — 900 seeds</li>
+        <li>1080p — 1,700 seeds</li>
       </ul>
       <div class="hero__terminal"><span>$ stream-engine explain &lt; streams.json</span></div>
     </aside>

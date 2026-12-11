@@ -6,7 +6,7 @@ category: Development
 ---
 ## API project
 
-Create a Vercel project with repository root as Root Directory and Framework Other only when ready to deploy. `api/stream.go` exports a single HTTP handler. `vercel.json` rewrites public paths to this function, following the Stremio Catalog MCP pattern. No database or background worker is required.
+Create a Vercel project with repository root as Root Directory and Framework Other only when ready to deploy. `api/stream.go` exports a single HTTP handler. `vercel.json` rewrites public paths to this function. No database or background worker is required.
 
 Set environment variables privately:
 
@@ -25,8 +25,8 @@ See [TorBox mode](/docs/torbox) for cache matching and playback redirects. The A
 
 ## Before deployment
 
-Run `make check`, `make build`, and local fixture tests. Set environment variables in Vercel, not the repository. Disable Git automatic deployments (already configured). Link and deploy manually only with explicit approval. A real Vercel preview and actual provider/TV smoke test are still required.
+Run `make check`, `make build`, and local fixture tests. Set environment variables in Vercel, not the repository. Disable Git automatic deployments (already configured). Validate a preview with your authorized providers and trusted playback devices before deploying to production.
 
 ## Docs project
 
-The template's Astro/ZueDocs site is a separate Vercel project with Root Directory `docs`. Keep Git auto-deployment disabled. Provision project-scoped credentials only after approval using the template helper, then opt into docs CI with repository variable DOCS_DEPLOY_ENABLED=true. Run `make docs-install`, `make docs-test`, `make docs-check` locally. The docs workflow builds and deploys static output only when enabled.
+The Astro/ZueDocs site is a separate Vercel project with Root Directory `docs`. Keep Git auto-deployment disabled. Provision project-scoped credentials only after approval using the provisioning helper, then opt into docs CI with repository variable DOCS_DEPLOY_ENABLED=true. Run `make docs-install`, `make docs-test`, `make docs-check` locally. The docs workflow builds and deploys static output only when enabled.

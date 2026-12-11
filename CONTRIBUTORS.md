@@ -1,111 +1,39 @@
-# CONTRIBUTORS.md
-
-Maintainer notes for this template repository.
-
-## Prerequisites
-
-- Go `1.26+`
-- Node `18+`
-- Bun `1+`
-- optional `license-generator` for non-Apache license changes
-- npm account with publish rights for the package name in `package.json`
-- GitHub repo admin access
+# Contributing to Stream Engine
 
 ## Local development
 
-```bash
+Use Go 1.26 or later. Node and Bun are required only for documentation and tooling.
+
+```sh
 make check
 make build
-./dist/mycli --help
-```
-
-Install command locally:
-
-```bash
+./dist/stream-engine --help
 make install-local
-mycli --help
 ```
 
-For a new CLI, use the bootstrap flow so the command, module, repository,
-npm package, release metadata, docs config, and license stay synchronized:
+Keep the ranking engine deterministic and add synthetic regression fixtures for
+behavior changes. Update schemas, SPEC.md and docs alongside interface changes.
+Do not commit credentials, private upstream URLs or live playback links.
 
-```bash
-make bootstrap BOOTSTRAP_ARGS='--cli-name pluck --go-module github.com/acme/pluck \
-  --github-owner acme --github-repo pluck --npm-package @acme/pluck'
-```
+## Documentation
 
-## Release process
-
-For generated repositories, production documentation deployment is separate
-from the release tag. `.github/workflows/docs.yml` deploys only on `docs/**`
-changes to `main` using the Vercel CLI. Keep the Vercel Git connection but
-`git.deploymentEnabled: false` to avoid counted, duplicate Git deployments.
-Before the first docs deployment, configure GitHub Actions secrets
-`VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` from the linked
-`docs/` Vercel project. Never commit these values. Template source repositories
-run docs checks but do not deploy automatically.
-The docs workflow builds within `docs/`, stages the Build Output API bundle
-at repository-root `.vercel/output`, then runs Vercel from the repository
-root to avoid looking for `docs/docs`.
-
-1. Ensure `main` is green and Astro checks pass:
-
-```bash
-make check
+```sh
+make docs-install
+make docs-test
 make docs-check
 ```
 
-2. Edit `docs/src/content/docs/changelog.md` manually, then commit and push it:
+The optional docs deployment uses a separate Vercel project with root directory
+`docs`. Git auto-deployment is disabled. The docs workflow deploys only when
+`DOCS_DEPLOY_ENABLED=true` on main. Configure `VERCEL_TOKEN` as an Actions secret
+and `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables.
 
-```bash
-git add docs/src/content/docs/changelog.md
-git commit -m "docs: update changelog for v0.1.0"
-git push origin HEAD
-```
+## Releases
 
-3. Push the version tag. The low-level Make target is optional:
+Maintainers validate the Go and docs checks, update
+`docs/src/content/docs/changelog.md`, commit and push the changelog, then tag the
+release with `make release-tag VERSION=0.1.0` (using the intended version).
+The release workflow builds six platform binaries, generates SHA256SUMS and
+publishes the assets on GitHub. No npm publishing is required.
 
-```bash
-make release-tag VERSION=0.1.0
-# or: git tag v0.1.0 && git push origin v0.1.0
-```
-
-4. GitHub Actions `release` workflow runs automatically:
-- quality checks
-- cross-platform binary build
-- GitHub release publish
-- npm publish
-
-## Required GitHub secret
-
-- `NPM_TOKEN`: npm automation token with publish rights for your package.
-
-Configure it once in the repository settings or with `gh secret set NPM_TOKEN`.
-The template does not read local keychains or synchronize release secrets.
-
-## npm token setup
-
-Create token at npm:
-
-- Profile -> Access Tokens -> Create New Token
-- Use an automation/granular token scoped to required package/org
-
-Validate npm auth locally with your normal npm tooling if needed. Do not print
-the token.
-
-## Notes on package naming
-
-Before first publish, set a package name you control in `package.json`.
-
-- Example unscoped: `"name": "your-cli-name"`
-- Example scoped: `"name": "@your-scope/your-cli-name"`
-
-The default license is Apache-2.0 and does not require `license-generator`. Use
-`make bootstrap BOOTSTRAP_ARGS='--license MIT'` (or another name from
-`license-generator --list`) to regenerate `LICENSE` and synchronize the package
-and docs metadata when the optional CLI is installed. Without it, bootstrap
-continues with Apache-2.0 and prints a warning.
-
-For a private GitHub repository, release assets require authenticated downloads.
-The normal anonymous npm path is a public repository; use the explicit
-`--anonymous-npm` warning before choosing a private repo for that flow.
+See [LICENSE](LICENSE) for the Apache 2.0 license.

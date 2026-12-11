@@ -31,4 +31,4 @@ GET `/healthz`, GET `/v1/schema`, POST `/v1/parse`, POST `/v1/rank`, POST `/v1/e
 
 ## Native distribution
 
-Template direct distribution supports verified release downloads, `upgrade --check`, and opt-in `auto-update`. No release is published yet.
+Direct distribution supports verified release downloads, `upgrade --check`, and opt-in `auto-update` once release assets are available.

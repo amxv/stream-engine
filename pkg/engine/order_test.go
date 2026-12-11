@@ -11,16 +11,15 @@ func release(id, filename string, seeds int64, availability string) Candidate {
 	return Candidate{ID: id, Filename: filename, Seeders: ptr(seeds), Availability: availability}
 }
 
-// The production list for Severance S01E01 before tier ranking, as TorBox
-// returned it (cached, so ready).
-func TestSeveranceScreenshotOrder(t *testing.T) {
+// Synthetic cached episode candidates exercise ranking across quality tiers.
+func TestCachedEpisodeOrder(t *testing.T) {
 	cs := []Candidate{
-		release("4k-dv", "Severance S01E01 Good News About Hell 2160p ATVP WEB-DL DDP5 1 Atmos DV HDR10 H 265-CRFW.mkv", 2, "ready"),
-		release("unknown", "Severance S01E01.mp4", 866, "ready"),
-		release("1080-webrip-x265", "Severance.S01E01.1080p.WEBRip.x265-RARBG[eztv.re].mp4", 529, "ready"),
-		release("1080-bluray-x265", "Severance (2022) - S01E01 - Good News About Hell (1080p BluRay x265 Silence).mkv", 398, "ready"),
-		release("720-webrip-x264", "Severance.S01E01.720p.ATVP.WEBRip.x264-GalaxyTV.mkv", 272, "ready"),
-		release("1080-web-h265", "Severance.S01E01.MULTi.1080p.WEB.H265-FW.mkv", 213, "ready"),
+		release("4k-dv", "Example Show S01E01 Pilot 2160p WEB-DL DDP5 1 Atmos DV HDR10 H 265-EXAMPLE.mkv", 3, "ready"),
+		release("unknown", "Example Show S01E01.mp4", 900, "ready"),
+		release("1080-webrip-x265", "Example.Show.S01E01.1080p.WEBRip.x265-EXAMPLE.mp4", 500, "ready"),
+		release("1080-bluray-x265", "Example Show (2024) - S01E01 - Pilot (1080p BluRay x265 EXAMPLE).mkv", 400, "ready"),
+		release("720-webrip-x264", "Example.Show.S01E01.720p.WEBRip.x264-EXAMPLE.mkv", 300, "ready"),
+		release("1080-web-h265", "Example.Show.S01E01.MULTi.1080p.WEB.H265-EXAMPLE.mkv", 200, "ready"),
 	}
 	r := Rank(cs, Defaults())
 	want := []string{"4k-dv", "1080-bluray-x265", "1080-web-h265", "1080-webrip-x265", "720-webrip-x264", "unknown"}

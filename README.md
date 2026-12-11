@@ -31,9 +31,9 @@ By default the server has no upstreams. Supply authorized upstream base URLs in 
 
 ## Deployment
 
-Root Vercel project: Framework Other, repository root, single Go Function. Set `STREAM_FEED_TOKEN`, `STREAM_API_TOKEN`, `STREAM_UPSTREAMS`, and optionally `STREAM_CONFIG_JSON` in the project environment. Stremio manifest path: `/stremio/<feed-token>/manifest.json`. JSON API uses bearer authentication. Automatic Vercel deployments are disabled; no project has been provisioned or deployed. See the [deployment guide](docs/src/content/docs/deployment.md).
+Root Vercel project: Framework Other, repository root, single Go Function. Set `STREAM_FEED_TOKEN`, `STREAM_API_TOKEN`, `STREAM_UPSTREAMS`, and optionally `STREAM_CONFIG_JSON` in the project environment. Stremio manifest path: `/stremio/<feed-token>/manifest.json`. JSON API uses bearer authentication. Automatic Vercel Git deployments are disabled by configuration. See the [deployment guide](docs/src/content/docs/deployment.md).
 
-Separate docs project: Root Directory `docs`, Astro framework, template ZueDocs site with Markdown routes for agents. Docs deployment workflow is opt-in via `DOCS_DEPLOY_ENABLED=true`; use the template's provisioning helper only when explicitly authorized. No release tags or GitHub remote configured.
+Separate docs project: Root Directory `docs`, Astro framework, ZueDocs site with Markdown routes. Docs deployment is opt-in via `DOCS_DEPLOY_ENABLED=true`; see the deployment guide for setup.
 
 ```sh
 make docs-install
@@ -49,6 +49,8 @@ The native parser uses conservative release-suffix patterns rather than the orig
 
 Set `TORBOX_API_KEY` and `STREAM_PUBLIC_BASE_URL` to enable the native TorBox adapter. Configure a distinct private API token as well as the private feed token. Like Torrentio's TorBox mode, it lists the upstream torrents that TorBox reports as cached, matched to an exact video file. Uncached torrents, ambiguous files and P2P streams are dropped.
 
-The order is ours, not Torrentio's: the same quality-tier ranking applies, and cached TorBox files bypass seeder minimums, including zero seeders. The addon returns short-lived signed playback URLs. When one is selected, the addon finds the torrent in your account or adds it from TorBox's cache (`add_only_if_cached`, so no download is ever started), re-verifies the exact file, and redirects to a fresh TorBox CDN link. That CDN link embeds the TorBox key, as Torrentio's does; the key never appears in stream lists, manifests or logs. No video bytes pass through Vercel.
+The order is ours, not Torrentio's: the same quality-tier ranking applies, and cached TorBox files bypass seeder minimums, including zero seeders. The addon returns short-lived signed playback URLs. When one is selected, the addon finds the torrent in your account or adds it from TorBox's cache (`add_only_if_cached`, so no download is ever started), re-verifies the exact file, and redirects to a fresh TorBox CDN link. No video bytes pass through Vercel.
+
+**Security:** TorBox CDN redirects contain the account API key. Any player, device, proxy or log that captures the redirect URL can obtain the key and potentially use the account API. Only share feed URLs and playback tickets with trusted clients. Do not expose a personal key through a shared public instance; rotate it if exposed. The addon does not intentionally log or include the key in stream lists or manifests.
 
 See [TorBox guide](docs/src/content/docs/torbox.md) for configuration, cache diagnostics and limitations.

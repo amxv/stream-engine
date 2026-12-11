@@ -38,7 +38,7 @@ The addon issues a signed ticket valid for 12 hours, bound to the torrent hash a
 3. Re-matches the exact file path. An ambiguous match fails with 404 and no link.
 4. Requests a fresh CDN link and returns an HTTP 307 redirect with no body, not a media proxy. The CDN serves video directly to the player.
 
-TorBox CDN links embed the account API key, exactly as the links Torrentio redirects to do. The operator accepted that trade-off for playback. Anyone who captures the redirect target from the player can read the key, so rotate it in TorBox if a device or log might have exposed it. The addon never writes the CDN URL or the key to a stream list, manifest, ticket, response body, error or log. Treat the ticket itself as a temporary access credential.
+TorBox CDN links embed the account API key, exactly as the links Torrentio redirects to do. This is an intentional direct-playback trade-off, not a scoped playback credential. Any player, intermediary, or log that captures the redirect target can obtain the account key and potentially access the TorBox account API. Use only trusted devices and clients; do not share your personal feed publicly. Rotate the key in TorBox if a device or log might have exposed it. The addon never writes the CDN URL or the key to a stream list, manifest, ticket, response body, error or log. Treat the ticket itself as a temporary access credential.
 
 A Stremio file index is not assumed to equal a TorBox file ID. No download links are requested during discovery. Adding an already-cached torrent on playback is the only account write: the adapter never queues uncached downloads or removes torrents. An unavailable file or invalid ticket fails closed.
 
