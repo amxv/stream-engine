@@ -1,5 +1,5 @@
-// Bootstrap updates only this identity block. Content pages remain agent-owned.
-const generatedIdentity = {
+// Stream Engine documentation identity.
+const identity = {
   "name": "stream-engine",
   "strapline": "Deterministic stream ranking and labeling",
   "description": "Deterministic stream ranking and labeling",
@@ -8,16 +8,16 @@ const generatedIdentity = {
 } as const;
 
 export const siteConfig = {
-  name: generatedIdentity.name,
-  strapline: generatedIdentity.strapline,
-  description: generatedIdentity.description,
-  repoUrl: generatedIdentity.repoUrl,
+  name: identity.name,
+  strapline: identity.strapline,
+  description: identity.description,
+  repoUrl: identity.repoUrl,
   accentColor: "#0369a1",
   accentColorDark: "#38bdf8",
   footerSections: [
     {
-      title: generatedIdentity.name,
-      text: generatedIdentity.footerText
+      title: identity.name,
+      text: identity.footerText
     },
     {
       title: "What this site covers",
@@ -27,8 +27,8 @@ export const siteConfig = {
     {
       title: "Repository",
       linkPrefix: "Source: ",
-      linkHref: generatedIdentity.repoUrl,
-      linkLabel: generatedIdentity.repoUrl.replace("https://", "")
+      linkHref: identity.repoUrl,
+      linkLabel: identity.repoUrl.replace("https://", "")
     }
   ]
 } as const;

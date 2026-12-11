@@ -10,15 +10,12 @@ BIN_PATH ?= $(DIST_DIR)/$(BIN_NAME)
 VERSION ?= dev
 LDFLAGS ?= -s -w -X github.com/amxv/stream-engine/internal/buildinfo.Version=$(if $(VERSION),$(VERSION),dev)
 
-.PHONY: help bootstrap bootstrap-clean vercel-provision fmt test vet check docs-install docs-dev docs-test docs-check docs-build docs-preview build build-all install-local clean release-tag
+.PHONY: help fmt test vet check docs-install docs-dev docs-test docs-check docs-build docs-preview build build-all install-local clean release-tag
 
 help:
 	@echo "stream-engine command runner"
 	@echo ""
 	@echo "Targets:"
-	@echo "  make bootstrap    - initialize native CLI, releases, and docs metadata"
-	@echo "  make bootstrap-clean - retire one-time bootstrap machinery after setup"
-	@echo "  make vercel-provision - securely mint a project-scoped Vercel CI token"
 	@echo "  make fmt          - format Go files"
 	@echo "  make test         - run go test ./..."
 	@echo "  make vet          - run go vet ./..."
@@ -34,15 +31,6 @@ help:
 	@echo "  make install-local - install CLI to ~/.local/bin/stream-engine"
 	@echo "  make clean        - remove dist artifacts"
 	@echo "  make release-tag VERSION=x.y.z - create and push a tag for GitHub Actions"
-
-bootstrap:
-	@node scripts/setup.js $(BOOTSTRAP_ARGS)
-
-bootstrap-clean:
-	@node scripts/cleanup.js
-
-vercel-provision:
-	@node scripts/provision-vercel.mjs
 
 fmt:
 	@$(GOFMT) -w $$(find . -type f -name '*.go' -not -path './dist/*')

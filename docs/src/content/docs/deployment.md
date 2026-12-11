@@ -29,4 +29,4 @@ Run `make check`, `make build`, and local fixture tests. Set environment variabl
 
 ## Docs project
 
-The Astro/ZueDocs site is a separate Vercel project with Root Directory `docs`. Keep Git auto-deployment disabled. Provision project-scoped credentials only after approval using the provisioning helper, then opt into docs CI with repository variable DOCS_DEPLOY_ENABLED=true. Run `make docs-install`, `make docs-test`, `make docs-check` locally. The docs workflow builds and deploys static output only when enabled.
+The Astro/ZueDocs site is a separate Vercel project with Root Directory `docs`. Keep Git auto-deployment disabled. To enable CI deployment, create a project-scoped Vercel token and configure the repository Actions secret `VERCEL_TOKEN` and variables `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `DOCS_DEPLOY_ENABLED=true`. Do not commit the token or linked project configuration. Run `make docs-install`, `make docs-test`, `make docs-check` locally. The docs workflow builds and deploys static output only when enabled.

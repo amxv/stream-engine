@@ -4,33 +4,15 @@ description: Prepare a Go CLI changelog and push a tag for the GitHub Actions re
 allowed-tools: Bash, Read, Write, Edit
 ---
 
-# Release a Go CLI from this template
+# Release Stream Engine
 
-Use this skill when cutting a release for a project generated from
-`go-cli-template`. The release is intentionally controlled by the repository:
-edit the changelog, commit it, and push a `v*` tag. GitHub Actions builds the
-native binaries and creates a GitHub Release. npm publishing is included **only**
-if the project bootstrapped with `--distribution npm`.
+Update the changelog, commit it, and push a `v*` tag only when the maintainer authorizes a release. GitHub Actions builds six native binaries, generates SHA256SUMS and publishes a GitHub Release.
 
 ## Preconditions
 
 - You are on `main` and synced with `origin/main`.
 - The working tree is clean except intentional release edits.
-- In npm mode only, the package name in `package.json` is publishable and
-  the `NPM_TOKEN` GitHub secret is configured.
-- In direct mode, `docs/public/install.sh`, `install.ps1`, and the `upgrade`
-  and `auto-update on|off|status` commands exist, and the release workflow
-  generates `SHA256SUMS`.
-- The release workflow exists at `.github/workflows/release.yml`.
-
-## Optional macOS menu bar artifacts
-
-When the direct-release project contains apps/menubar, the tag workflow must
-also build signed Apple Silicon/Intel Swift bundles. Each macOS tarball includes
-the version-matched CLI, AppName.app and license, accompanied by a .sha256
-sidecar. Verify code signatures, release-asset checksums, and the website
-installer's update/relaunch path. Without apps/menubar, do not expect these
-artifacts. Ad-hoc signatures do not imply Developer ID notarization.
+- The release workflow and both website installers are present.
 
 ## Changelog first
 
@@ -75,17 +57,8 @@ Git commands when you need different tag or remote control.
 gh run list --limit 5 --json databaseId,displayTitle,headBranch,headSha,status,conclusion,url,workflowName
 gh run watch <run-id>
 gh release view "v${VERSION}" --json tagName,name,url,assets
-npm view "$(node -p "require('./package.json').name")" version
 ```
 
-Run the final `npm view` command **only** for npm distribution. For direct
-distribution, verify the GitHub Release has six native binaries and `SHA256SUMS`,
-the website serves both installers, and `<cli> upgrade --check` works without
-modifying the installed CLI. Verify the CLI's opt-in daily auto-update controls
-in a sandbox before publication, without registering a real scheduler on the
-maintainer's machine.
+Verify the GitHub Release has six native binaries and `SHA256SUMS`, the website serves both installers when deployed, and `stream-engine upgrade --check` works without modifying the installed CLI. Verify opt-in auto-update controls in a sandbox without registering a real scheduler on the maintainer's machine.
 
-Report the tag, workflow URL, release URL, asset names, and the chosen
-distribution path (npm package/version or direct installer verification).
-The template does not sync local keychains, validate release secrets,
-or orchestrate the workflow from a local `ship` command.
+Report the tag, workflow URL, release URL and verified assets.
