@@ -22,7 +22,7 @@ export const siteConfig = {
     {
       title: "What this site covers",
       text:
-        "Ranking, labels, configuration, JSON commands and private Vercel deployment."
+        "Quickstart, self-hosting, quality ranking and TorBox playback."
     },
     {
       title: "Repository",
@@ -34,10 +34,9 @@ export const siteConfig = {
 } as const;
 
 export const docCategories = [
-  "Start",
-  "Development",
-  "Distribution",
-  "Reference"
+  "Setup",
+  "Reference",
+  "Releases"
 ] as const;
 
 export const primaryNav = [

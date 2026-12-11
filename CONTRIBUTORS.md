@@ -23,11 +23,6 @@ make docs-test
 make docs-check
 ```
 
-The optional docs deployment uses a separate Vercel project with root directory
-`docs`. Git auto-deployment is disabled. The docs workflow deploys only when
-`DOCS_DEPLOY_ENABLED=true` on main. Configure `VERCEL_TOKEN` as an Actions secret
-and `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as Actions variables.
-
 ## Releases
 
 Maintainers validate the Go and docs checks, update

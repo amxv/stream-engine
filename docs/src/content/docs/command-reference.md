@@ -1,26 +1,31 @@
 ---
-title: Command and API reference
-description: JSON stdin/stdout, validation, and HTTP contracts for agents.
-order: 2
+title: CLI and HTTP API
+description: Command syntax, JSON examples, HTTP routes and authentication.
+order: 3
 category: Reference
 ---
-| Command | Input | Output |
-| --- | --- | --- |
-| `schema config\|candidate` | none | JSON Schema |
-| `config show --effective` | none | effective configuration |
-| `config validate` | optional config file | validation result |
-| `parse` | one candidate | normalized stream |
-| `rank` | candidate array | ranked candidates and formatted streams |
-| `explain` | candidate array | ranking keys, exclusions, evidence, warnings |
-| `serve` | environment and flags | HTTP listener |
+## CLI
 
-Use `--config FILE` to override local defaults and `--json` for explicit JSON mode. Exit 2 means invalid input, 1 means runtime failure. Never include secrets in candidate IDs. Explanations omit playback and identity; rank results contain them.
+The CLI reads JSON from standard input and writes JSON to standard output for processing commands.
 
-## HTTP
+| Command | Purpose |
+| --- | --- |
+| `schema config` / `schema candidate` | Print the JSON schema |
+| `config show --effective` | Show configuration |
+| `config validate --config FILE` | Validate configuration |
+| `parse` | Normalize one candidate object |
+| `rank` | Rank a candidate array and format streams |
+| `explain` | Show ranking decisions, exclusions and evidence |
+| `serve` | Start the HTTP API and addon |
+| `--version` | Print version |
+| `upgrade --check` | Check for a newer release |
+| `auto-update on\|off\|status` | Manage opt-in updates |
 
-GET `/healthz`, GET `/v1/schema`, POST `/v1/parse`, POST `/v1/rank`, POST `/v1/explain`. Private mode uses Authorization Bearer authentication for /v1. Stremio GET routes use a separate feed token. See [deployment](/docs/deployment). With TorBox enabled, POST /v1/torbox/cache provides authenticated cache diagnostics; see [TorBox](/docs/torbox).
+Pass `--config FILE` to processing commands to override defaults. Exit 2 indicates invalid input; exit 1 indicates runtime failure.
 
-### Input example
+### Example
+
+Save this synthetic array as `streams.json`:
 
 ```json
 [
@@ -29,6 +34,39 @@ GET `/healthz`, GET `/v1/schema`, POST `/v1/parse`, POST `/v1/rank`, POST `/v1/e
 ]
 ```
 
-## Native distribution
+```sh
+stream-engine rank < streams.json
+stream-engine explain < streams.json
+```
 
-Direct distribution supports verified release downloads, `upgrade --check`, and opt-in `auto-update` once release assets are available.
+Explanations omit playback descriptors and identities. Rank results include them, so keep sensitive inputs and outputs private.
+
+## HTTP routes
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/healthz` | Health check |
+| GET | `/v1/schema` | Configuration and candidate schemas |
+| POST | `/v1/parse` | Normalize one candidate |
+| POST | `/v1/rank` | Rank a candidate array |
+| POST | `/v1/explain` | Explain ranking |
+| POST | `/v1/torbox/cache` | Optional TorBox cache check |
+
+Private mode requires `Authorization: Bearer <api-token>` for the /v1 routes. The health check does not require a token.
+
+```sh
+curl -X POST https://your-addon.example/v1/explain \
+  -H "Authorization: Bearer $STREAM_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  --data-binary @streams.json
+```
+
+## Stremio routes
+
+Stremio uses a separate feed token in these URLs:
+
+- `/stremio/<feed-token>/manifest.json`
+- `/stremio/<feed-token>/stream/movie/<imdb-id>.json`
+- `/stremio/<feed-token>/stream/series/<imdb-id>:<season>:<episode>.json`
+
+See [self-hosting](/docs/deployment) for setup. On an unconfigured loopback server, token-free routes are available for testing.

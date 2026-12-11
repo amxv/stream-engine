@@ -1,10 +1,12 @@
 ---
 title: Configuration
 description: Match filters, ranking preferences and HDR capabilities to your device.
-order: 4
+order: 2
 category: Reference
 ---
-Use `config.example.json` in the repository as a complete starting point. Configuration is versioned and validated against the JSON schema. Print the schema with:
+Start with the repository’s `config.example.json`. Edit a local copy and pass it using `--config FILE`. Configuration is versioned and validated against a JSON schema.
+
+Inspect defaults and schema:
 
 ```sh
 stream-engine schema config
@@ -36,7 +38,14 @@ Quality mode ranks by playable quality tier and deterministic tie-breakers. Seed
 
 ## Device
 
-The device fields are `supportsDV`, `supportsHDR10`, `supportsHDR10Plus`, and `maxResolution`. Set these to match your actual display and player. A DV+HDR10 file can fall back to HDR10 on a compatible device without DV; a file with no playable tagged layer is excluded.
+| Field | Default | Meaning |
+| --- | --- | --- |
+| supportsDV | true | Dolby Vision playback |
+| supportsHDR10 | true | HDR10 playback |
+| supportsHDR10Plus | false | HDR10+ playback |
+| maxResolution | 2160 | Maximum supported vertical resolution |
+
+Set these to match your actual display and player. A DV+HDR10 file can fall back to HDR10 on a compatible device without DV; a file with no playable tagged layer is excluded.
 
 ## Server
 

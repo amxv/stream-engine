@@ -18,10 +18,7 @@ Stream Engine is a native Go CLI and stateless stream-ranking addon. Read SPEC.m
 
 ## Documentation and release
 
-Keep docs under `docs/` and use synthetic examples. The docs workflow filters
-changes to `docs/**` and deploys only if opted in on main. Keep Vercel Git
-auto-deployment disabled and never print deployment credentials. See
-CONTRIBUTORS.md and the deployment guide for setup.
+Keep docs under `docs/` and use synthetic examples. Preserve the existing path-filtered docs workflow. Never print deployment credentials.
 
 Release tags use `v*` and publish six native binaries plus SHA256SUMS.
 Keep the installer, upgrade and auto-update asset naming contract intact.

@@ -2,16 +2,15 @@
 title: Quickstart
 description: Build the CLI, inspect a synthetic stream list, and start the local JSON API.
 order: 1
-category: Start
+category: Setup
 ---
 ## 1. Build from source
 
-Go 1.26 or later is required. Bun is only needed to work on the documentation site.
+Go 1.26 or later is required.
 
 ```sh
 git clone https://github.com/amxv/stream-engine
 cd stream-engine
-make check
 make build
 ./dist/stream-engine --help
 ```
@@ -54,6 +53,6 @@ curl -H 'Content-Type: application/json' \
 
 Loopback mode supports unauthenticated local testing; non-loopback deployments require private credentials. No upstream is configured by default.
 
-## 5. Set up your own addon
+## Next steps
 
-Configure only upstream providers and media you are authorized to use. Follow the [deployment guide](/docs/deployment) for the private service and [TorBox guide](/docs/torbox) for optional cached playback. The public documentation site is not an addon service and has no personal feed or API keys.
+Configure only upstream providers and media you are authorized to use. Follow the [deployment guide](/docs/deployment) for the private service and [TorBox guide](/docs/torbox) for optional cached playback.
