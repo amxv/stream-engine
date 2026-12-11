@@ -23,4 +23,4 @@ No API keys are needed for local ranking. See the [quickstart](https://stream-en
 
 **TorBox security:** Direct playback redirects contain the account API key. Use trusted clients and keep your feed private. See the [security notes](https://stream-engine.ashray.xyz/docs/torbox#security).
 
-For authorized media only. [Apache 2.0](LICENSE).
+[Apache 2.0](LICENSE).
