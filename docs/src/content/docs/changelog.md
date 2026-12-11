@@ -13,4 +13,4 @@ category: Distribution
 - Native Go port of the TypeScript ranking engine.
 - Token-protected Vercel-compatible Stremio adapter and JSON CLI.
 - ZueDocs guides and schema validation.
-- No public release or deployment yet.
+- Public source repository; native release binaries are available once a version is tagged.

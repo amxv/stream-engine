@@ -1,42 +1,119 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "zuedocs/layouts/BaseLayout.astro";
 import { primaryNav, siteConfig } from "../data/docs";
-const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
+const streams = [
+  { title: "4K · IMAX · DV · HDR10", detail: "WEB-DL · HEVC", seeds: "40", best: true },
+  { title: "4K · DV · HDR10", detail: "WEB-DL · HEVC", seeds: "900", best: false },
+  { title: "1080p", detail: "BluRay · HEVC", seeds: "1,700", best: false },
+];
 const features = [
-  { title: "Best first", body: "Rank the highest eligible quality first, with IMAX as a tie-breaker." },
-  { title: "Quality tiers", body: "Within each tier, prefer IMAX, source, codec, then seeds." },
-  { title: "Explainable", body: "Every exclusion and promotion is machine-readable JSON. No scoring black box." },
-  { title: "Go + Vercel", body: "One native CLI and one stateless, token-protected Stremio function." }
+  { number: "01", title: "Quality, not popularity.", body: "Resolution and playable HDR tiers come first. Within each tier: IMAX, source, codec, then seed count.", href: "/docs/ranking", link: "Ranking rules" },
+  { number: "02", title: "Cached means ready.", body: "Optional TorBox integration matches exact cached video files, ranks them, and resolves playback only when selected.", href: "/docs/torbox", link: "TorBox integration" },
+  { number: "03", title: "Your own infrastructure.", body: "A native Go CLI, JSON API, and stateless Stremio addon. Bring your own authorized providers and keep configuration private.", href: "/docs/deployment", link: "Deployment guide" },
 ];
 ---
-<BaseLayout title={siteConfig.name} description={siteConfig.description} siteConfig={siteConfig} primaryNav={primaryNav}>
-  <section class="hero shell">
-    <div class="hero__copy">
-      <p class="section-label">Go · Stremio · JSON</p>
-      <h1>The best stream, first.</h1>
-      <p class="hero__lede">Deterministic filtering and minimal labels for authorized media streams. Prioritize quality tiers with deterministic tie-breaking.</p>
-      <div class="hero__actions">
-        <a class="button button--solid" href="/docs/quickstart">Quickstart</a>
-        <a class="button button--ghost" href="/docs/command-reference">Command reference</a>
+<BaseLayout title="Stream Engine — Quality comes first" description={siteConfig.description} siteConfig={siteConfig} primaryNav={primaryNav}>
+  <main class="se-home">
+    <section class="se-hero shell">
+      <div class="se-copy">
+        <div class="se-eyebrow"><span class="se-dot"></span> OPEN SOURCE <span class="se-slash">/</span> APACHE 2.0</div>
+        <h1>Quality comes<br/> <em>first.</em></h1>
+        <p class="se-lede">A deterministic stream-ranking engine for Stremio. Get the best playable quality first, without wading through a wall of release names.</p>
+        <div class="se-actions">
+          <a class="se-primary" href="/docs/quickstart">Get started <span aria-hidden="true">↗</span></a>
+          <a class="se-secondary" href={siteConfig.repoUrl}>View source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="se-meta"><span>Go</span><span>Stremio</span><span>TorBox</span><span>Self-hosted</span></div>
       </div>
-    </div>
-    <aside class="hero__panel">
-      <p class="hero__panel-label">Ranking example</p>
-      <ul class="hero__signal-list">
-        <li><strong>Best · 4K · IMAX · DV · HDR10</strong> — 40 seeds</li>
-        <li>4K · DV · HDR10 — 900 seeds</li>
-        <li>1080p — 1,700 seeds</li>
-      </ul>
-      <div class="hero__terminal"><span>$ stream-engine explain &lt; streams.json</span></div>
-    </aside>
-  </section>
-  <section class="shell section-grid">
-    <div class="section-heading"><p class="section-label">Design</p><h2>Small and predictable.</h2></div>
-    <div class="proof-grid">{features.map((item) => <article class="proof-card"><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
-  </section>
-  <section class="shell docs-teaser">
-    <div class="section-heading"><p class="section-label">Guides</p><h2>From JSON to Stremio.</h2></div>
-    <div class="docs-teaser__grid">{docs.map((entry) => <a class="docs-teaser__card" href={`/docs/${entry.id}`}><span>{entry.data.category}</span><h3>{entry.data.title}</h3><p>{entry.data.summary ?? entry.data.description}</p></a>)}</div>
-  </section>
+      <div class="se-demo" aria-label="Illustrative ranked stream list">
+        <div class="se-demo-header"><div><span class="se-tiny">STREAM ENGINE / OUTPUT</span><h2>Ranked streams</h2></div><span class="se-count">03 results</span></div>
+        {streams.map((stream, i) => <div class:list={["se-stream", stream.best && "is-best"]}>
+          <span class="se-rank">{String(i + 1).padStart(2,"0")}</span>
+          <div class="se-stream-info"><div class="se-stream-title">{stream.title}</div><span class="se-detail">{stream.detail}</span></div>
+          <div class="se-stream-end">{stream.best && <span class="se-best">BEST</span>}<span class="se-seeds">{stream.seeds} seeds</span></div>
+        </div>)}
+        <div class="se-demo-footer"><span><span class="se-dot"></span> Quality tier → tie-breakers</span><span>Deterministic</span></div>
+      </div>
+    </section>
+    <section class="shell se-pipeline">
+      <p class="se-eyebrow">THE PIPELINE</p>
+      <div class="se-steps">{["Normalize","Filter","Deduplicate","Rank","Label"].map((step,i) => <div class="se-step"><span class="se-step-index">0{i+1}</span><strong>{step}</strong>{i<4 && <span class="se-arrow" aria-hidden="true">→</span>}</div>)}</div>
+    </section>
+    <section class="shell se-features">
+      <div class="se-section-head"><p class="se-eyebrow">THE PRINCIPLES</p><h2>Less noise.<br/> More signal.</h2></div>
+      <div class="se-feature-grid">{features.map(feature => <article><span class="se-feature-number">{feature.number}</span><h3>{feature.title}</h3><p>{feature.body}</p><a href={feature.href}>{feature.link} <span aria-hidden="true">↗</span></a></article>)}</div>
+    </section>
+    <section class="shell se-start">
+      <div><p class="se-eyebrow">START WITH THE CLI</p><h2>Run it locally.</h2><p>Go 1.26+. No accounts, providers, or credentials required for the ranking engine.</p><a class="se-secondary" href="/docs/command-reference">Explore the commands ↗</a></div>
+      <div class="se-terminal"><div class="se-terminal-head"><span>TERMINAL</span><button id="se-copy" type="button" aria-label="Copy commands">Copy</button></div><pre id="se-commands">git clone https://github.com/amxv/stream-engine
+cd stream-engine
+make build
+./dist/stream-engine explain &lt; tests/fixtures.json</pre></div>
+    </section>
+  </main>
 </BaseLayout>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>("#se-copy");
+  copy?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.querySelector("#se-commands")?.textContent ?? "");
+      copy.textContent = "Copied";
+      setTimeout(() => { copy.textContent = "Copy"; }, 1600);
+    } catch { copy.textContent = "Select text to copy"; }
+  });
+</script>
+<style>
+  .se-home { --se-accent:#087e69; --se-muted:#646e72; --se-line:#dce2df; --se-panel:#f5f8f6; --se-ink:#142722; }
+  .se-home { color:var(--se-ink); }
+  :global([data-theme="dark"]) .se-home, :global(.dark) .se-home { --se-accent:#75e0c0; --se-muted:#9eaea8; --se-line:#30423b; --se-panel:#182720; --se-ink:#edf7f2; }
+  @media(prefers-color-scheme:dark){ :global(:root:not([data-theme="light"])) .se-home { --se-accent:#75e0c0; --se-muted:#9eaea8; --se-line:#30423b; --se-panel:#182720; --se-ink:#edf7f2; } }
+  .se-hero { display:grid; grid-template-columns:1.04fr 1fr; gap:clamp(2rem,6vw,6rem); align-items:center; padding-block:clamp(4rem,9vw,8rem) clamp(3rem,6vw,5rem); }
+  .se-eyebrow,.se-tiny,.se-count,.se-rank,.se-best,.se-feature-number,.se-step-index,.se-terminal-head,.se-demo-footer { font:600 .72rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.07em; }
+  .se-eyebrow { display:flex;align-items:center;gap:.7rem;color:var(--se-accent);margin:0 0 1.6rem; }
+  .se-dot {display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--se-accent);margin-right:.2rem;}
+  .se-slash {color:var(--se-muted);}
+  .se-copy h1 {font-size:clamp(3.6rem,7.7vw,7.4rem);line-height:.94;font-weight:680;letter-spacing:-.085em;margin:0;}
+  .se-copy h1 em {font-style:normal;color:var(--se-accent);}
+  .se-lede {font-size:clamp(1.05rem,1.7vw,1.28rem);max-width:37rem;line-height:1.65;color:var(--se-muted);margin:1.8rem 0 2rem;}
+  .se-actions {display:flex;flex-wrap:wrap;align-items:center;gap:1.3rem;}
+  .se-primary,.se-secondary {display:inline-flex;align-items:center;gap:1.2rem;font-size:.91rem;font-weight:650;text-decoration:none;}
+  .se-primary {background:var(--se-ink);color:var(--se-panel);padding:.95rem 1.2rem;border-radius:7px;}
+  .se-secondary {color:var(--se-ink);padding:.8rem 0;}
+  .se-primary:hover,.se-secondary:hover {opacity:.74;}
+  .se-meta {display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:2.1rem;color:var(--se-muted);font-size:.8rem;}
+  .se-meta span+span:before {content:"·";margin-right:1.2rem;color:var(--se-accent);}
+  .se-demo {background:var(--se-panel);border:1px solid var(--se-line);border-radius:16px;padding:clamp(1rem,2.5vw,1.65rem);box-shadow:0 20px 55px #162c2110;min-width:0;}
+  .se-demo-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;gap:1rem;}
+  .se-tiny,.se-count,.se-rank,.se-detail,.se-seeds,.se-demo-footer {color:var(--se-muted);}
+  .se-demo-header h2 {font-size:1.45rem;letter-spacing:-.045em;margin:.35rem 0 0;}
+  .se-stream {display:flex;gap:.8rem;align-items:center;border:1px solid var(--se-line);border-radius:9px;padding:.9rem .8rem;margin:.55rem 0;background:transparent;}
+  .se-stream.is-best {border-color:var(--se-accent);box-shadow:inset 3px 0 var(--se-accent);}
+  .se-stream-title {font-weight:650;letter-spacing:-.025em;font-size:clamp(.88rem,1.2vw,1.02rem);}
+  .se-detail,.se-seeds {font-size:.72rem;white-space:nowrap;}
+  .se-stream-info {flex:1;min-width:0;}
+  .se-stream-end {display:flex;flex-direction:column;align-items:flex-end;gap:.2rem;}
+  .se-best {color:var(--se-accent);}
+  .se-demo-footer {display:flex;justify-content:space-between;gap:1rem;margin-top:1.3rem;font-size:.64rem;letter-spacing:0;}
+  .se-demo-footer .se-dot {width:6px;height:6px;}
+  .se-pipeline {padding-block:1.7rem 2rem;border-block:1px solid var(--se-line);}
+  .se-pipeline .se-eyebrow {margin-bottom:1.2rem;}
+  .se-steps {display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;}
+  .se-step {display:flex;align-items:center;gap:.6rem;font-size:clamp(.8rem,1.4vw,1.02rem);}
+  .se-step-index {color:var(--se-accent);}
+  .se-arrow {margin-left:auto;color:var(--se-muted);}
+  .se-features {padding-block:clamp(3rem,7vw,6rem);}
+  .se-section-head h2,.se-start h2 {font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.065em;line-height:1.05;margin:0 0 1.5rem;font-weight:650;}
+  .se-feature-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2.5rem;}
+  .se-feature-grid article {border-top:1px solid var(--se-line);padding-top:1.2rem;}
+  .se-feature-number {color:var(--se-accent);}
+  .se-feature-grid h3 {font-size:1.2rem;letter-spacing:-.035em;margin:1rem 0 .6rem;}
+  .se-feature-grid p,.se-start p:not(.se-eyebrow) {font-size:.98rem;line-height:1.65;color:var(--se-muted);}
+  .se-feature-grid a {font-weight:600;font-size:.85rem;color:var(--se-accent);text-decoration:none;}
+  .se-start {display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:2rem;padding-block:2.5rem 5rem;border-top:1px solid var(--se-line);}
+  .se-terminal {background:#15221d;color:#edf7f2;border-radius:12px;overflow:hidden;min-width:0;}
+  .se-terminal-head {display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;color:#a4b8ae;border-bottom:1px solid #34463c;}
+  .se-terminal-head button {font:inherit;background:transparent;color:#b5ebd8;border:1px solid #53675c;border-radius:4px;padding:.3rem .55rem;cursor:pointer;}
+  .se-terminal pre {margin:0;padding:1.2rem;font:400 .8rem/2 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;}
+  @media(max-width:800px){.se-hero,.se-start {grid-template-columns:1fr;}.se-hero {gap:2.7rem;}.se-feature-grid{grid-template-columns:1fr;gap:1.5rem;}.se-steps{grid-template-columns:1fr;gap:.6rem;}.se-arrow {display:none;}.se-step{border-bottom:1px solid var(--se-line);padding-bottom:.5rem;}.se-step:last-child{border:0;}.se-copy h1{font-size:clamp(3.5rem,13vw,6rem);}}
+  @media(max-width:400px){.se-meta{gap:.7rem;}.se-meta span+span:before{margin-right:.7rem;}.se-count{display:none;}.se-demo-footer{flex-wrap:wrap;}}
+</style>

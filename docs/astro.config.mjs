@@ -3,7 +3,7 @@ import zuedocs from "zuedocs/astro";
 
 export default defineConfig({
   output: "static",
-  site: "https://github.com/amxv/stream-engine",
+  site: "https://stream-engine.ashray.xyz",
   integrations: [zuedocs()],
   vite: {
     build: {

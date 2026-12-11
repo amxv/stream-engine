@@ -1,10 +1,10 @@
 // Stream Engine documentation identity.
 const identity = {
-  "name": "stream-engine",
-  "strapline": "Deterministic stream ranking and labeling",
-  "description": "Deterministic stream ranking and labeling",
+  "name": "Stream Engine",
+  "strapline": "Quality comes first",
+  "description": "Open-source deterministic stream ranking for Stremio, with optional TorBox playback. Go CLI and self-hosted JSON API.",
   "repoUrl": "https://github.com/amxv/stream-engine",
-  "footerText": "Deterministic stream ranking and labeling"
+  "footerText": "An open-source Go CLI and Stremio addon for authorized media."
 } as const;
 
 export const siteConfig = {
@@ -12,8 +12,8 @@ export const siteConfig = {
   strapline: identity.strapline,
   description: identity.description,
   repoUrl: identity.repoUrl,
-  accentColor: "#0369a1",
-  accentColorDark: "#38bdf8",
+  accentColor: "#087e69",
+  accentColorDark: "#75e0c0",
   footerSections: [
     {
       title: identity.name,
