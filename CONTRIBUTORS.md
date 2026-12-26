@@ -28,7 +28,7 @@ make docs-check
 Maintainers validate the Go and docs checks, update
 `docs/src/content/docs/changelog.md`, commit and push the changelog, then tag the
 release with `make release-tag VERSION=0.1.0` (using the intended version).
-The release workflow builds six platform binaries, generates SHA256SUMS and
+The release workflow builds five platform binaries, generates SHA256SUMS and
 publishes the assets on GitHub. No npm publishing is required.
 
 See [LICENSE](LICENSE) for the Apache 2.0 license.

@@ -20,7 +20,7 @@ Stream Engine is a native Go CLI and stateless stream-ranking addon. Read SPEC.m
 
 Keep docs under `docs/` and use synthetic examples. Preserve the existing path-filtered docs workflow. Never print deployment credentials.
 
-Release tags use `v*` and publish six native binaries plus SHA256SUMS.
+Release tags use `v*` and publish five native binaries plus SHA256SUMS.
 Keep the installer, upgrade and auto-update asset naming contract intact.
 Update the changelog and run the checks before tagging. Do not publish tags
 or deploy without maintainer approval.

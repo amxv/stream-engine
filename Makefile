@@ -27,7 +27,7 @@ help:
 	@echo "  make docs-build    - build the Astro/ZueDocs site"
 	@echo "  make docs-preview  - preview the built Astro/ZueDocs site"
 	@echo "  make build        - build local binary to dist/stream-engine"
-	@echo "  make build-all    - build all 6 release binaries"
+	@echo "  make build-all    - build all 5 release binaries"
 	@echo "  make install-local - install CLI to ~/.local/bin/stream-engine"
 	@echo "  make clean        - remove dist artifacts"
 	@echo "  make release-tag VERSION=x.y.z - create and push a tag for GitHub Actions"
@@ -67,7 +67,7 @@ build:
 
 build-all:
 	@mkdir -p $(DIST_DIR)
-	@for target in "darwin amd64" "darwin arm64" "linux amd64" "linux arm64" "windows amd64" "windows arm64"; do \
+	@for target in "darwin arm64" "linux amd64" "linux arm64" "windows amd64" "windows arm64"; do \
 		set -- $$target; \
 		GOOS=$$1; GOARCH=$$2; \
 		EXT=""; \
