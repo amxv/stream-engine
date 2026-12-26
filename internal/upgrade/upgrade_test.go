@@ -1,6 +1,26 @@
 package upgrade
 
-import "testing"
+import (
+	"os"
+	"strings"
+	"testing"
+)
+
+// The website serves install.sh and install.ps1. GitHub answers the same path with a 404.
+func TestInstallersComeFromTheWebsite(t *testing.T) {
+	config, err := os.ReadFile("../../docs/astro.config.mjs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(config), `site: "`+installerBase+`"`) {
+		t.Fatalf("%s is not the address of the website", installerBase)
+	}
+	for _, name := range []string{"install.sh", "install.ps1"} {
+		if _, err := os.Stat("../../docs/public/" + name); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
 
 func TestSemverAndRedirectValidation(t *testing.T) {
 	tests := []struct {

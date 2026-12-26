@@ -20,7 +20,7 @@ import (
 	"github.com/amxv/stream-engine/internal/buildinfo"
 )
 
-const installerBase = "https://github.com/amxv/stream-engine"
+const installerBase = "https://stream-engine.ashray.xyz"
 const latestPage = "https://github.com/amxv/stream-engine/releases/latest"
 const tagPrefix = "/amxv/stream-engine/releases/tag/v"
 
